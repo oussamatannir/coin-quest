@@ -243,7 +243,7 @@
     tray.className = 'tray k-' + L.kind; tray.textContent = '';
     const box = $('#coins'); box.className = 'coins k-' + (L.kind === 'coin' ? 'coin' : 'plain'); box.textContent = '';
     const max = Math.max(...L.coins), room = Math.min(box.clientWidth, 640) - 60 * L.coins.length;
-    L.coins.forEach(d => { const w = 48 + Math.max(0, room) * d / sum(L.coins) * (max > 12 ? 1 : .8), b = rod({ ...L, kind: 'plain' }, d, 60, 'button'); b.type = 'button'; b.style.width = w + 'px'; b.setAttribute('aria-label', `Add ${d}${L.unit === '¢' ? ' cents' : ''}`); b.onclick = () => add(d); box.append(b); });
+    L.coins.forEach(d => { const w = 48 + Math.max(0, room) * d / sum(L.coins) * (max > 12 ? 1 : .8), b = rod({ ...L, kind: 'plain' }, d, 60, 'button'); b.type = 'button'; b.style.width = w + 'px'; b.setAttribute('aria-label', `Add ${d}${L.unit === '¢' ? (d === 1 ? ' cent' : ' cents') : ''}`); b.onclick = () => add(d); box.append(b); });
     props(); drawRule(); draw(false); $('#result').hidden = true; stage.classList.remove('won-stage');
     state(`An empty tray. ${L.T}${L.unit} to go.`); speak('Pick a coin to make your first jump. If you are stuck, ask me for a hint.');
     read(ways.length > 1 ? 'Each way you find takes its place in the wall. Order does not matter: the same coins in a different order are one way.' : 'This puzzle has only one way.');
