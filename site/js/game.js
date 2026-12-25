@@ -1,0 +1,357 @@
+/* Coin Quest: the game, the wall of ways and the race against the rivals. */
+(function () {
+  'use strict';
+  const { $, $$, RM, EASE, html, icon, fmt, sleep, plural, toast, store, sum, desc, countWays, minCoins, greedy, allWays, color, tone, rod, waysText, shortText, countUp } = CQ;
+  const stage = $('#stage'), tray = $('#tray'), track = $('#track'), rule = $('#rule'), prop = $('#prop'), runner = $('.runner', track), bubble = $('.bubble', track);
+  const key = w => desc(w).join(',');
+
+  let L, path = [], done = false, hints = 0, best = 0, ways = [], index = new Map(), found = new Set(), shown = new Set(), lastWin = null, guide = CQ.GUIDES[0];
+
+  /* ---------- saved progress: only values the game itself could have produced are accepted ---------- */
+  const book = {};
+  (function load() {
+    const raw = store.get('levels'); if (!raw || typeof raw !== 'object') return;
+    CQ.LEVELS.forEach(l => {
+      const r = Object.prototype.hasOwnProperty.call(raw, l.id) ? raw[l.id] : null; if (!r || typeof r !== 'object') return;
+      const ok = new Set(allWays(l.coins, l.T).map(key));
+      const list = Array.isArray(r.ways) ? [...new Set(r.ways.filter(w => typeof w === 'string' && ok.has(w)))] : [];
+      const stars = Number.isInteger(r.stars) && r.stars >= 0 && r.stars <= 3 ? r.stars : 0;
+      if (list.length) book[l.id] = { stars: Math.max(1, stars), ways: list };
+    });
+  })();
+  const save = () => store.set('levels', book);
+
+  /* ---------- small builders ---------- */
+  const noun = n => { const w = CQ.NOUN[L.kind]; return n === 1 ? w : w + 's'; };
+  const count = n => `${n} ${noun(n)}`;
+  const pct = v => v / L.T * 100;
+  const gfTerm = d => `<mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo>${d > 1 ? `<msup><mi>x</mi><mn>${d}</mn></msup>` : '<mi>x</mi>'}</mrow></mfrac>`;
+
+  function drawRule() {
+    const step = L.T <= 20 ? 1 : L.T <= 50 ? 5 : 10, narrow = tray.clientWidth < 500, lab = narrow && L.T > 50 ? 20 : narrow && L.T > 12 && step === 1 ? 2 : step;
+    let h = '';
+    for (let v = 0; v <= L.T; v++) {
+      const major = v % step === 0 || v === L.T;
+      h += `<i class="${major ? 'm' : ''}" data-s="left:calc(${pct(v)}% - ${v === L.T ? 1.5 : 0}px)"></i>`;
+      if (v === L.T || (v % lab === 0 && L.T - v >= lab * .7)) h += `<span data-s="left:${pct(v)}%">${v}</span>`;
+    }
+    html(rule, h);
+  }
+  function props() {
+    stage.className = 'stage ' + L.kind; $$('.wheel', tray).forEach(w => w.remove());
+    prop.innerHTML = L.kind === 'box'
+      ? '<div class="cab"><svg viewBox="0 0 104 124" preserveAspectRatio="none"><path d="M0 14h52c8 0 13 4 17 11l14 31h12c5 0 9 4 9 9v51H0z" fill="#CB3A2E"/><path d="M0 14h52c8 0 13 4 17 11l1 3H0z" fill="#fff" opacity=".28"/><path d="M14 28h36c5 0 8 2 10 6l10 22H14z" fill="#DFF1F4" stroke="#10292B" stroke-width="3"/><path d="M96 74h8v14h-8z" fill="#F0BE2C"/><path d="M0 104h104v12H0z" fill="#10292B" opacity=".35"/><path d="M22 72h16" stroke="#10292B" stroke-width="4" stroke-linecap="round"/></svg></div>'
+      : L.kind === 'pill'
+        ? '<div class="cup"><svg viewBox="0 0 78 124"><defs><clipPath id="cupClip"><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="#fff" opacity=".6"/><g clip-path="url(#cupClip)"><rect class="liq" x="0" y="8" width="78" height="116" fill="#C94913" opacity=".85"/></g><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5zM4 8h70M14 40h14M16 66h14M17 92h14" fill="none" stroke="#10292B" stroke-width="3" stroke-linecap="round"/></svg></div>'
+        : '';
+    if (L.kind === 'box') tray.insertAdjacentHTML('beforeend', '<span class="wheel a"></span><span class="wheel b"></span>'), $('.cab', prop).insertAdjacentHTML('beforeend', '<span class="wheel c"></span>');
+  }
+  function say(text, ms = 1700) {
+    bubble.textContent = text; bubble.classList.add('show');
+    const w = track.clientWidth, b = bubble.offsetWidth, at = Math.min(sum(path), L.T) / L.T * w, r = runner.offsetWidth;
+    bubble.style.left = (at > b + r ? Math.min(at - r / 2, w - r) - b - 8 : Math.max(at + r / 2, r) + 8) + 'px'; clearTimeout(bubble._t); bubble._t = setTimeout(() => bubble.classList.remove('show'), ms);
+  }
+  const speak = t => html($('#gSay'), t);
+
+  /* ---------- drawing the tray ---------- */
+  function draw(fresh) {
+    const s = sum(path), W = tray.clientWidth;
+    $$('.rod,.badge', tray).forEach(e => e.remove());
+    const first = tray.firstChild;
+    path.forEach((d, i) => { const r = rod(L, d, d / L.T * W); r.style.width = pct(d) + '%'; if (fresh && i === path.length - 1) r.classList.add('new'); tray.insertBefore(r, first); });
+    tray.setAttribute('aria-label', path.length ? `${waysText(path)}, ${s} of ${L.T} filled` : `Empty tray, 0 of ${L.T} filled`);
+    /* one arc per jump */
+    let p = 0, h = '';
+    if (path.length <= 45) path.forEach(d => { const w = pct(d); h += `<span data-s="left:${pct(p)}%;width:${w}%;height:${Math.min(44, 12 + w * .7)}px"></span>`; p += d; });
+    html($('.arcs', track), h);
+    const half = runner.offsetWidth / 2, tw = track.clientWidth; runner.style.left = Math.min(Math.max(s / L.T * tw, half), tw - half) + 'px';
+    if (fresh && !RM) runner.firstElementChild.animate((guide.id !== 'nasser' && HOP[L.kind]) || HOP.coin, { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    const liq = $('.liq', prop); if (liq) liq.style.transform = `translateY(${116 - s / L.T * 104}px)`;
+    $('#sPos').textContent = s + L.unit; $('#sJumps').textContent = path.length;
+    controls();
+  }
+  function controls() {
+    const left = L.T - sum(path); $$('#coins .rod').forEach((b, i) => b.classList.toggle('no', !done && L.coins[i] > left));
+    $('#undo').disabled = !path.length || done; $('#restart').disabled = !path.length;
+  }
+  const HOP = {
+    coin: [{ transform: 'none' }, { transform: 'translateY(-26px)', offset: .45 }, { transform: 'none' }],
+    box: [{ transform: 'none' }, { transform: 'translateY(-22px)', offset: .4 }, { transform: 'scale(1.16,.82)', offset: .75 }, { transform: 'none' }],
+    stamp: [{ transform: 'none' }, { transform: 'translateY(-22px) rotate(-14deg)', offset: .35 }, { transform: 'rotate(7deg)', offset: .7 }, { transform: 'none' }],
+    pill: [{ transform: 'none' }, { transform: 'translateY(-26px) rotate(180deg)' }, { transform: 'rotate(360deg)' }]
+  };
+  const state = t => { $('#state').textContent = t; };
+
+  /* stop a winning scene that is still running, so the next puzzle starts with its tray in place */
+  let turn = 0;
+  const settle = () => { turn++; [tray, prop].forEach(e => e.getAnimations().forEach(a => a.cancel())); };
+
+  function add(d) {
+    bubble.classList.remove('show');
+    if (done) { settle(); path = []; done = false; stage.classList.remove('won-stage'); tray.classList.remove('won'); }
+    const s = sum(path);
+    if (s + d > L.T) { overshoot(d, s); draw(false); return; }
+    path.push(d); draw(true);
+    if (s + d === L.T) win();
+    else state(`${shortText(path)} = ${s + d}. ${L.T - s - d} to go.`);
+  }
+  function overshoot(d, s) {
+    say(`${s + d} overshoots ${L.T}`); state(`${d} is too long. Only ${L.T - s} is left in the tray.`);
+    if (RM) return;
+    $$('.over', tray).forEach(e => e.remove());
+    const r = rod(L, d, d / L.T * tray.clientWidth); r.classList.add('over'); r.style.width = pct(d) + '%'; r.style.left = pct(s) + '%'; tray.append(r);
+    r.animate([{ transform: 'translateY(-70px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'translateX(-5px)', offset: .3 }, { transform: 'translateX(5px)', offset: .4 }, { transform: 'translateX(-3px)', offset: .5 }, { transform: 'none', opacity: 1, offset: .58 }, { transform: 'translateY(190px) rotate(9deg)', opacity: 0 }], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => r.remove();
+    $('#coins').animate([{ transform: 'none' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'none' }], { duration: 260 });
+  }
+  function undo() { if (done || !path.length) return; path.pop(); draw(false); const s = sum(path); state(path.length ? `${shortText(path)} = ${s}. ${L.T - s} to go.` : `An empty tray. ${L.T}${L.unit} to go.`); }
+  function restart() { settle(); path = []; done = false; tray.classList.remove('won'); stage.classList.remove('won-stage'); draw(false); state(`An empty tray. ${L.T}${L.unit} to go.`); }
+
+  /* ---------- winning ---------- */
+  function win() {
+    done = true; lastWin = [...path]; controls();
+    const n = path.length, stars = n === best ? 3 : n <= best + 2 ? 2 : 1, k = key(path), old = found.has(k);
+    found.add(k);
+    if (!L.own) { const b = book[L.id] || { stars: 0, ways: [] }; b.stars = Math.max(b.stars, stars); if (!b.ways.includes(k)) b.ways.push(k); book[L.id] = b; save(); }
+    stage.classList.add('won-stage'); tray.classList.add('won');
+    say(stars === 3 ? 'The minimum!' : 'Made it!', 2600);
+    state(n === best ? `Exactly ${L.T}${L.unit}, with only ${count(n)}. Nobody can use fewer.` : `Exactly ${L.T}${L.unit}, with ${count(n)}. It can be done with ${best}.${old ? ' You already have this one.' : ''}`);
+    speak(stars === 3 ? `Excellent. ${count(n)} is the minimum. Now see how the rivals handle it, or look for another way.` : `You made it. Could you do it in ${best}? Start over and figure it out.`);
+    $('#stars').innerHTML = [0, 1, 2].map(i => icon('star').replace('class="i"', `class="i${i < stars ? '' : ' off'}"`)).join('') + `<span class="sr">${stars} of 3 stars</span>`;
+    const W = ways.length;
+    $('#gf').innerHTML = `<math><mo>[</mo><msup><mi>x</mi><mn>${L.T}</mn></msup><mo>]</mo><mspace width=".35em"/>${L.coins.map(gfTerm).join('<mo>·</mo>')}<mo>=</mo><mn>${W}</mn></math><p>Multiply one factor per ${noun(1)}, then read the coefficient of x<sup>${L.T}</sup>. That is the number of ways: ${W}.</p>`;
+    $('#result').hidden = false;
+    const i = CQ.LEVELS.indexOf(L), nx = $('#next'); nx.hidden = i < 0; if (i >= 0) nx.firstChild.textContent = i === CQ.LEVELS.length - 1 ? 'Back to level 1' : 'Next level';
+    levelMarks(); wall(k); CQ.racePending = true;
+    if (stars === 3) confetti();
+    if (L.kind !== 'plain' && L.kind !== 'coin') scene(); else badge();
+  }
+  function badge() { const b = document.createElement('div'); b.className = 'badge'; b.textContent = L.done; tray.append(b); if (L.kind === 'coin' || L.own) setTimeout(() => { if (!RM && b.isConnected) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => b.remove(); }, 1900); }
+  /* each setting ends in its own way: the truck leaves, the envelope is posted */
+  async function scene() {
+    const mine = turn; badge(); if (RM) return;
+    await sleep(900); if (turn !== mine) return;
+    const away = L.kind === 'box' ? [tray, prop] : L.kind === 'stamp' ? [tray] : [];
+    const far = innerWidth + 200;
+    const frames = L.kind === 'box'
+      ? [{ transform: 'none', easing: 'ease-in' }, { transform: 'translateX(-14px)', offset: .12, easing: 'cubic-bezier(.6,0,.9,.6)' }, { transform: `translateX(${far}px)`, offset: .55 }, { transform: `translateX(-${far}px)`, offset: .5501, easing: 'cubic-bezier(.16,1,.3,1)' }, { transform: 'none' }]
+      : [{ transform: 'none', easing: 'ease-in' }, { transform: 'translateY(6px) rotate(-1deg)', offset: .14 }, { transform: `translate(${far * .7}px,-420px) rotate(14deg) scale(.5)`, opacity: 0, offset: .55 }, { transform: 'translateY(-40px)', opacity: 0, offset: .5501, easing: 'cubic-bezier(.16,1,.3,1)' }, { transform: 'none', opacity: 1 }];
+    away.forEach(e => e.animate(frames, { duration: 2300 }));
+    await sleep(1300); if (turn === mine) $$('.badge', tray).forEach(b => b.remove());
+  }
+  function confetti() {
+    if (RM) return;
+    for (let i = 0; i < 46; i++) {
+      const b = document.createElement('i'), d = [2, 3, 4, 5, 9, 10, 25][i % 7]; b.className = 'bit';
+      b.style.cssText = `left:${Math.random() * 100}vw;width:${14 + d % 10 * 5}px;background:${color(d)}`; document.body.append(b);
+      b.animate([{ transform: `rotate(${Math.random() * 90}deg)` }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 80}px) rotate(${Math.random() * 640 - 320}deg)` }], { duration: 1700 + Math.random() * 1500, delay: Math.random() * 350, easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'backwards' }).onfinish = () => b.remove();
+    }
+  }
+  CQ.confetti = confetti;
+
+  /* ---------- hints: first the sentence from class, then how many, then which ---------- */
+  function hint() {
+    if (done) { speak('You already finished this one. Start over for another way, or try the next level.'); return; }
+    hints++;
+    if (hints === 1) { speak('“You are scientists, figure it out!” Press again if you really need a hint.'); return; }
+    const s = sum(path), left = L.T - s, m = minCoins(L.coins, left);
+    if (!m) { speak(`From <b>${s}</b> you can never land exactly on <b>${L.T}</b>. No mix of ${L.coins.join(', ')} makes ${left}. Take one back.`); return; }
+    if (hints === 2) { speak(`From <b>${s}</b>, the shortest finish needs <b>${m.length}</b> more. Which ones?`); return; }
+    speak(`Try <b>${m[0]}</b> next. ${left - m[0] ? `After that, ${left - m[0]} is left.` : 'That finishes it.'}`);
+  }
+
+  /* ---------- the wall of ways ---------- */
+  const cv = $('#wall'), cx = cv.getContext('2d');
+  let geo = null, grow = new Map(), raf = 0;
+  function layout() {
+    const W = cv.clientWidth || cv.parentElement.clientWidth, n = ways.length, narrow = W < 700;
+    const cols = n <= 60 ? 1 : narrow ? 2 : n <= 130 ? 2 : 4, h = n <= 8 ? 30 : n <= 60 ? 14 : n <= 200 ? (narrow ? 7 : 10) : narrow ? 5 : 8, g = n <= 60 ? 4 : 2, gap = cols > 1 ? (narrow ? 10 : 18) : 0;
+    const rows = Math.ceil(n / cols), H = rows * (h + g), r = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + 'px'; cx.setTransform(r, 0, 0, r, 0, 0);
+    geo = { W, H, cols, rows, h, g, gap, cw: (W - gap * (cols - 1)) / cols };
+  }
+  function paintRow(i, t) {
+    const { cw, gap, h, g, rows } = geo, x = Math.floor(i / rows) * (cw + gap), y = i % rows * (h + g), w = ways[i], k = w.join(',');
+    cx.clearRect(x - 1, y, cw + 2, h + g / 2);
+    cx.fillStyle = 'rgba(15,61,68,.12)'; cx.beginPath(); cx.roundRect(x, y, cw, h, Math.min(4, h / 3)); cx.fill();
+    const mine = found.has(k); if (!mine && !shown.has(k)) return;
+    cx.save(); cx.beginPath(); cx.roundRect(x, y, cw * t, h, Math.min(4, h / 3)); cx.clip(); cx.globalAlpha = mine ? 1 : .55;
+    let p = x;
+    for (const d of w) {
+      const rw = d / L.T * cw, c = tone(L, d); cx.fillStyle = color(c); cx.fillRect(p, y, rw, h);
+      cx.fillStyle = 'rgba(255,255,255,.34)'; cx.fillRect(p, y, rw, Math.max(1, h * .13)); cx.fillStyle = 'rgba(0,0,0,.15)'; cx.fillRect(p, y + h - Math.max(1, h * .14), rw, Math.max(1, h * .14));
+      if (rw > 2.5) { cx.fillStyle = 'rgba(10,44,49,.5)'; cx.fillRect(p + rw - 1, y, 1, h); }
+      if (h >= 24 && rw > 20) { cx.fillStyle = CQ.onDark(c) ? '#fff' : '#10292B'; cx.font = '800 16px Besley, Georgia, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(d, p + rw / 2, y + h / 2 + 1); }
+      p += rw;
+    }
+    cx.restore();
+  }
+  function paintWall() { if (!geo) layout(); cx.clearRect(0, 0, geo.W, geo.H); ways.forEach((_, i) => paintRow(i, 1)); }
+  function animateRows(list, stagger) {
+    if (RM) { paintWall(); return; }
+    const t0 = performance.now(); list.forEach((i, j) => grow.set(i, t0 + j * stagger));
+    cancelAnimationFrame(raf);
+    (function f(now) {
+      grow.forEach((s, i) => { const k = Math.min(1, Math.max(0, (now - s) / 620)); paintRow(i, 1 - Math.pow(1 - k, 4)); if (k === 1) grow.delete(i); });
+      if (grow.size) raf = requestAnimationFrame(f);
+    })(t0);
+  }
+  function wall(newKey) {
+    const n = ways.length, f = found.size;
+    $('#wallTitle').textContent = f === n ? `All ${plural(n, 'way')} found` : `${f} of ${plural(n, 'way')} found`;
+    $('#showAll').hidden = f + shown.size >= n;
+    cv.setAttribute('aria-label', `Wall with ${n} rows, one for each way to make ${L.T}. ${f} found.`);
+    if (newKey) { animateRows([index.get(newKey)], 0); if (f === n && n > 1) toast(`You found every way: ${n} of ${n}`); }
+    const list = $('#wallOl'), last = lastWin && key(lastWin); list.textContent = '';
+    ways.forEach(w => {
+      const k = w.join(','); if (!found.has(k) && !shown.has(k)) return;
+      const li = document.createElement('li'); li.textContent = shortText(w) + ' ';
+      if (w.length === best) li.insertAdjacentHTML('beforeend', '<em class="f">fewest</em>');
+      if (k === last) li.insertAdjacentHTML('beforeend', '<em>yours</em>'); else if (!found.has(k)) li.append('(shown)');
+      list.append(li);
+    });
+    $('#wallList').hidden = !list.children.length;
+  }
+  function showAll() {
+    const add = []; ways.forEach((w, i) => { const k = w.join(','); if (!found.has(k) && !shown.has(k)) { shown.add(k); add.push(i); } });
+    animateRows(add, Math.min(60, 2600 / add.length)); wall();
+    read(`All ${plural(ways.length, 'way')}. The faded rows were shown to you, so they do not count as found.`);
+  }
+  const read = t => { $('#wallRead').textContent = t; };
+  function pick(e) {
+    if (!geo) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, c = Math.min(geo.cols - 1, Math.floor(x / (geo.cw + geo.gap))), i = c * geo.rows + Math.floor(y / (geo.h + geo.g)), w = ways[i];
+    if (!w) return; const k = w.join(',');
+    read(found.has(k) || shown.has(k) ? `${shortText(w)}: ${count(w.length)}${w.length === best ? ', the fewest possible' : ''}${found.has(k) ? '' : ' (shown)'}.` : `This way uses ${count(w.length)}. You have not found it yet.`);
+  }
+  cv.addEventListener('pointermove', pick); cv.addEventListener('pointerdown', pick);
+
+  /* ---------- levels ---------- */
+  function levelMarks() {
+    $$('#levels button').forEach(b => {
+      const id = b.dataset.id, r = book[id]; if (id === L.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+      const st = $('.st', b); if (st) st.innerHTML = r ? [0, 1, 2].map(i => icon('star').replace('class="i"', `class="i${i < r.stars ? '' : ' off'}"`)).join('') + `<span class="sr">, ${r.stars} of 3 stars</span>` : '';
+    });
+  }
+  function load(level, opt = {}) {
+    settle();
+    L = level; CQ.level = L; path = []; done = false; hints = 0; lastWin = null; shown = new Set(); CQ.racePending = false;
+    best = minCoins(L.coins, L.T).length; ways = allWays(L.coins, L.T); index = new Map(ways.map((w, i) => [w.join(','), i]));
+    found = new Set(!L.own && book[L.id] ? book[L.id].ways : []);
+    $('#goal').textContent = L.goal; $('#story').textContent = L.story; $('#sTarget').textContent = L.T + L.unit; bubble.classList.remove('show');
+    const many = noun(2); $('#sName').textContent = many[0].toUpperCase() + many.slice(1) + ' used'; $('#kMax').textContent = L.coins.length;
+    $('#rivLevel').textContent = L.title.charAt(0).toLowerCase() + L.title.slice(1).replace(/^ólya/, 'ólya');
+    if (L.id === 'dollar') $('#rivLevel').textContent = L.title;
+    tray.className = 'tray k-' + L.kind; tray.textContent = '';
+    const box = $('#coins'); box.className = 'coins k-' + (L.kind === 'coin' ? 'coin' : 'plain'); box.textContent = '';
+    const max = Math.max(...L.coins), room = Math.min(box.clientWidth, 640) - 60 * L.coins.length;
+    L.coins.forEach(d => { const w = 48 + Math.max(0, room) * d / sum(L.coins) * (max > 12 ? 1 : .8), b = rod({ ...L, kind: 'plain' }, d, 60, 'button'); b.type = 'button'; b.style.width = w + 'px'; b.setAttribute('aria-label', `Add ${d}${L.unit === '¢' ? ' cents' : ''}`); b.onclick = () => add(d); box.append(b); });
+    props(); drawRule(); draw(false); $('#result').hidden = true; stage.classList.remove('won-stage');
+    state(`An empty tray. ${L.T}${L.unit} to go.`); speak('Pick a coin to make your first jump. If you are stuck, ask me for a hint.');
+    read(ways.length > 1 ? 'Each way you find takes its place in the wall. Order does not matter: the same coins in a different order are one way.' : 'This puzzle has only one way.');
+    levelMarks(); layout(); paintWall(); wall(); idleLanes();
+    $('#own').hidden = !(L.own || opt.panel);
+  }
+  CQ.loadLevel = load;
+  CQ.goLevel = (level, opt) => { load(level, opt); $('#play').scrollIntoView(); };
+
+  CQ.LEVELS.forEach((l, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button" data-id="${l.id}"><span class="n">${i + 1}</span><span class="t">${l.title}</span><span class="st"></span></button>`; li.firstChild.setAttribute('aria-label', `Level ${i + 1}: ${l.title}`); li.firstChild.onclick = () => load(l); $('#levels').append(li); });
+
+  /* ---------- guide ---------- */
+  function setGuide(g, loud) {
+    guide = g; CQ.guide = g;
+    $$('#gFace,#cFace,#dFace,.runner img').forEach(i => { i.src = CQ.face(g.id); });
+    $('#gName').textContent = `${g.short} is your guide`;
+    $$('#gPick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === g.id));
+    if (loud) speak('“' + g.q + '”');
+  }
+  CQ.GUIDES.forEach(g => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.innerHTML = `<img src="${CQ.face(g.id)}" width="88" height="88" alt="" loading="lazy">${g.short}`; b.onclick = () => setGuide(g, true); $('#gPick').append(b); });
+  $('#gChange').onclick = e => { const p = $('#gPick'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); };
+  setGuide(guide);
+
+  /* ---------- rivals ---------- */
+  const luck = (out, n) => (out === 'opt' ? 'The minimum' : `Made it, ${count(n)}`);
+  const RIVALS = [
+    { id: 'greedy', name: 'Greedy cashier', mono: 'G', sub: 'Always takes the biggest one that fits.', plan() { const g = greedy(L.coins, L.T); return g.stuck ? { steps: g.path, out: 'stuck', left: g.left } : { steps: g.path, out: g.path.length === best ? 'opt' : 'ok' }; } },
+    { id: 'rookie', name: 'The rookie', mono: 'R', sub: 'Picks at random and never looks ahead.', plan() { let p = 0; const s = []; for (;;) { const d = L.coins[Math.floor(Math.random() * L.coins.length)]; s.push(d); if (p + d > L.T) return { steps: s, out: 'bust', from: p, to: p + d }; p += d; if (p === L.T) return { steps: s, out: s.length === best ? 'opt' : 'ok' }; } } },
+    { id: 'penny', name: 'The penny counter', mono: 'P', sub: 'Trusts only the smallest one.', plan() { const m = Math.min(...L.coins), n = Math.floor(L.T / m), r = L.T - n * m, s = Array(n).fill(m); return r ? { steps: s, out: 'stuck', left: r } : { steps: s, out: n === best ? 'opt' : 'ok' }; } },
+    { id: 'bellman', name: 'Bellman’s plan', mono: 'B', sub: 'Checks every smaller amount first.', plan() { return { steps: minCoins(L.coins, L.T), out: 'opt' }; } }
+  ];
+  html($('#lanes'), RIVALS.map(r => `<div class="lane" id="lane-${r.id}"><div><h3>${r.name}</h3><p>${r.sub}</p></div><div class="tray mini" role="img"></div><p class="out"></p></div>`).join(''));
+  let token = 0;
+  function idleLanes() {
+    token++; $('#report').hidden = true; $('#race span').textContent = 'Race the rivals'; $('#race').disabled = false;
+    RIVALS.forEach(r => { const l = $('#lane-' + r.id), t = $('.tray', l); l.dataset.out = ''; t.className = 'tray mini k-' + L.kind; t.textContent = ''; t.setAttribute('aria-label', `${r.name}: waiting`); $('.out', l).textContent = 'Waiting at the start'; });
+  }
+  function run(r, plan, tok) {
+    return new Promise(res => {
+      const l = $('#lane-' + r.id), t = $('.tray', l), out = $('.out', l), W = t.clientWidth, st = plan.steps, dur = Math.max(38, Math.min(600, 5000 / Math.max(1, st.length)));
+      let i = 0, p = 0; const t0 = performance.now();
+      const end = () => {
+        const n = st.length, txt = plan.out === 'bust' ? ['Bust', `${plan.to} is past ${L.T}`] : plan.out === 'stuck' ? ['Stuck', `${plan.left} left and nothing fits`] : [luck(plan.out, n), plan.out === 'opt' ? count(n) : `${best} would do`];
+        l.dataset.out = plan.out; html(out, `<b>${txt[0]}</b>${txt[1]}`); t.setAttribute('aria-label', `${r.name}: ${shortText(st) || 'nothing'}`); res(performance.now() - t0);
+      };
+      const place = () => { const d = st[i++], e = rod(L, d, Math.min(d, L.T - p) / L.T * W * .95); e.style.width = pct(d) + '%'; if (p + d > L.T) { e.classList.add('over'); e.style.left = pct(p) + '%'; const edge = document.createElement('i'); edge.className = 'edge'; t.append(edge); } else if (dur > 90) e.classList.add('new'); t.append(e); p += d; out.textContent = `${Math.min(p, 9999)} so far`; };
+      if (RM) { while (i < st.length) place(); end(); return; }
+      (function step() { if (tok !== token) return res(null); if (i >= st.length) return end(); place(); setTimeout(step, dur); })();
+    });
+  }
+  const outcome = p => {
+    const n = p.steps.length, s = shortText(desc(p.steps));
+    if (p.out === 'bust') return `went from ${p.from} to ${p.to}, past the flag at ${L.T}. Bust after ${count(n)}.`;
+    if (p.out === 'stuck') return n ? `reached ${L.T - p.left} with ${s}, then needed ${p.left}, and nothing fits.` : `could not even start: nothing fits ${L.T}.`;
+    if (p.out === 'opt') return `${s}. That is ${count(n)}, the minimum.`;
+    return `${s}. Made it with ${count(n)}, ${n - best} more than needed.`;
+  };
+  async function race() {
+    CQ.racePending = false; idleLanes(); const tok = token; $('#race').disabled = true;
+    const all = RIVALS.map(r => ({ r, plan: r.plan() })), times = await Promise.all(all.map(x => run(x.r, x.plan, tok)));
+    if (tok !== token || times.includes(null)) return;
+    $('#race').disabled = false; $('#race span').textContent = 'Run it again'; report(all);
+  }
+  function report(plans) {
+    const all = [...plans]; if (lastWin) all.unshift({ r: { id: 'you', name: 'You' }, plan: { steps: lastWin, out: lastWin.length === best ? 'opt' : 'ok' } });
+    $('#rows').innerHTML = all.map(x => `<li><b>${x.r.name}:</b> ${outcome(x.plan)}</li>`).join('');
+    /* equal numbers of coins share the same place; the order on the podium never depends on who finished drawing first */
+    const size = x => x.plan.steps.length, order = ['you', 'bellman', 'greedy', 'rookie', 'penny'];
+    const done3 = all.filter(x => x.plan.out === 'opt' || x.plan.out === 'ok').sort((a, b) => size(a) - size(b) || order.indexOf(a.r.id) - order.indexOf(b.r.id));
+    const place = x => 1 + done3.filter(y => size(y) < size(x)).length, fin = done3.filter(x => place(x) <= 3), first = fin.filter(x => place(x) === 1);
+    const shown = fin.length === 3 ? [fin[1], fin[0], fin[2]] : fin; $('#podium').dataset.n = shown.length;
+    html($('#podium'), shown.map(x => `<div class="pod">${x.r.id === 'you' ? `<img src="${CQ.face(guide.id)}" width="52" height="52" alt="">` : `<span class="mono">${x.r.mono}</span>`}<b>${x.r.name}</b>${count(size(x))}<div class="rod h${place(x)}">${place(x)}</div></div>`).join(''));
+    $('#podTitle').textContent = first.length === 1 ? (first[0].r.id === 'you' ? 'You win' : `${first[0].r.name} wins`) : `${first[0].r.id === 'you' ? 'You share' : 'Shared'} first place, with ${count(size(first[0]))}`;
+    const P = Object.fromEntries(plans.map(x => [x.r.id, x.plan])), g = P.greedy, k = P.rookie, n = P.penny, c = [];
+    if (g.out === 'stuck') c.push(`The greedy cashier got stuck with ${g.left} left, although ${plural(ways.length, 'way')} ${ways.length === 1 ? 'exists' : 'exist'}. Biggest first is not always safe.`);
+    else if (g.out === 'ok') c.push(`Greedy finished but used ${g.steps.length - best} more than needed. This is the trap that Kozen and Zaks studied.`);
+    else c.push(`Greedy matched Bellman here. With ${L.coins.join(', ')} and a target of ${L.T}, biggest first happens to work.`);
+    if (k.out === 'bust') c.push(`The rookie jumped to ${k.to} and went bust: never pick more than what is left.`);
+    else if (k.out === 'opt') c.push('The rookie hit the minimum by chance. Run it again and see whether that lasts.');
+    else c.push(`The rookie arrived by luck, with ${count(k.steps.length)}.`);
+    if (n.out === 'stuck') c.push(`Using only the smallest cannot make ${L.T}, because ${Math.min(...L.coins)} does not divide it.`);
+    else if (n.steps.length > best * 3) c.push(`The penny counter needed ${count(n.steps.length)}. Correct, but slow.`);
+    html($('#comment'), `<b>${guide.short}:</b> ${c.join(' ')}`); $('#report').hidden = false;
+  }
+  $('#race').onclick = race;
+  new IntersectionObserver(e => { if (e[0].isIntersecting && CQ.racePending) race(); }, { threshold: .4 }).observe($('#lanes'));
+
+  /* ---------- controls ---------- */
+  $('#undo').onclick = undo; $('#restart').onclick = restart; $('#hint').onclick = hint; $('#showAll').onclick = showAll;
+  $('#next').onclick = () => { CQ.goLevel(CQ.LEVELS[(CQ.LEVELS.indexOf(L) + 1) % CQ.LEVELS.length]); };
+  const playing = () => { const r = $('#stage').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && !$('dialog[open]'); };
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !playing()) return;
+    const n = +e.key; if (n >= 1 && n <= L.coins.length) add(L.coins[n - 1]);
+    if (e.key === 'Backspace') { e.preventDefault(); undo(); }
+  });
+  let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; drawRule(); draw(false); layout(); paintWall(); }, 120); });
+  document.fonts.ready.then(() => { if (geo && geo.h >= 24) paintWall(); });
+
+  /* ---------- clear progress ---------- */
+  const act = $('#saveAct'), note = $('#saveNote'), idle = 'Progress is saved only in this browser. Nothing is sent anywhere.';
+  function calm(focus) { note.textContent = store.ok ? idle : 'Progress cannot be saved in this browser, but every part of the site still works.'; html(act, '<button class="textlink" id="clearBtn" type="button">Clear progress</button>'); $('#clearBtn').onclick = ask; if (focus) $('#clearBtn').focus(); }
+  function ask() {
+    note.textContent = 'Clear all stars and found ways? This cannot be undone.';
+    html(act, '<button class="btn dark" id="cYes" type="button">Clear</button><button class="btn" id="cNo" type="button">Keep</button>');
+    $('#cNo').onclick = () => calm(true); $('#cNo').focus();
+    $('#cYes').onclick = () => { store.clear(); Object.keys(book).forEach(k => delete book[k]); if (CQ.purseReset) CQ.purseReset(); load(L); calm(true); toast('Progress cleared'); };
+  }
+  calm();
+  CQ.start = () => load(CQ.LEVELS[0]);
+})();

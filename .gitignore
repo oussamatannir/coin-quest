@@ -1,0 +1,19 @@
+# local notes and tools
+PRODUCT.md
+.impeccable/
+.vercel/
+node_modules/
+*.log
+
+# secrets
+.env
+.env.*
+*.pem
+*.key
+
+# editors and systems
+.vscode/
+.idea/
+__pycache__/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Share picture source</title><link rel="stylesheet" href="../site/css/site.css"><script src="../site/js/maths.js"></script><script src="../site/js/core.js"></script>
+<style>body{width:1200px;height:630px;overflow:hidden;position:relative}h1{font-size:104px;position:absolute;left:56px;top:44px}.s{position:absolute;left:60px;top:164px;font-size:31px;font-weight:550}.w{position:absolute;left:56px;right:56px;top:238px;display:grid;gap:5px}.r{display:flex;height:21px}.r .rod{box-shadow:var(--bevel-s);border-radius:3px}.r b{display:none}.b{position:absolute;right:56px;top:74px;font:800 27px Besley}</style></head>
+<body><h1>Coin Quest</h1><p class="s">How many ways can you make 40 cents?</p><p class="b">by Oussama Tannir</p><div class="w"></div>
+<script>CQ.allWays([1,5,10,25],40).slice(0,15).forEach(w=>{const r=document.createElement('div');r.className='r';w.forEach(d=>{const e=CQ.rod({kind:'plain'},d,5);e.style.width=d/40*100+'%';r.append(e)});document.querySelector('.w').append(r)})</script></body></html>
