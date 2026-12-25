@@ -1,7 +1,7 @@
 /* Coin Quest: the game, the wall of ways and the race against the rivals. */
 (function () {
   'use strict';
-  const { $, $$, RM, EASE, html, icon, fmt, sleep, plural, toast, store, sum, desc, countWays, minCoins, greedy, allWays, color, onDark, tone, rod, waysText, shortText, countUp } = CQ;
+  const { $, $$, EASE, html, icon, fmt, sleep, plural, toast, store, sum, desc, countWays, minCoins, greedy, allWays, color, onDark, tone, rod, waysText, shortText, countUp } = CQ;
   const stage = $('#stage'), tray = $('#tray'), track = $('#track'), rule = $('#rule'), prop = $('#prop'), runner = $('.runner', track), bubble = $('.bubble', track);
   const key = w => desc(w).join(',');
 
@@ -65,7 +65,7 @@
     if (path.length <= 45) path.forEach(d => { const w = pct(d); h += `<span data-s="left:${pct(p)}%;width:${w}%;height:${Math.min(44, 12 + w * .7)}px"></span>`; p += d; });
     html($('.arcs', track), h);
     const half = runner.offsetWidth / 2, tw = track.clientWidth; runner.style.left = Math.min(Math.max(s / L.T * tw, half), tw - half) + 'px';
-    if (fresh && !RM) runner.firstElementChild.animate((guide.id !== 'nasser' && HOP[L.kind]) || HOP.coin, { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' });
+    if (fresh && !CQ.RM) runner.firstElementChild.animate((guide.id !== 'nasser' && HOP[L.kind]) || HOP.coin, { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' });
     const liq = $('.liq', prop); if (liq) liq.style.transform = `translateY(${116 - s / L.T * 104}px)`;
     $('#sPos').textContent = s + L.unit; $('#sJumps').textContent = path.length;
     controls();
@@ -91,13 +91,13 @@
     if (done) { settle(); path = []; done = false; stage.classList.remove('won-stage'); tray.classList.remove('won'); }
     const s = sum(path);
     if (s + d > L.T) { overshoot(d, s); draw(false); return; }
-    path.push(d); draw(true);
+    path.push(d); draw(true); CQ.burst($('.rod.new', tray), 7);
     if (s + d === L.T) win();
     else state(`${shortText(path)} = ${s + d}. ${L.T - s - d} to go.`);
   }
   function overshoot(d, s) {
     say(`${s + d} overshoots ${L.T}`); state(`${d} is too long. Only ${L.T - s} is left in the tray.`);
-    if (RM) return;
+    if (CQ.RM) return;
     $$('.over', tray).forEach(e => e.remove());
     const r = rod(L, d, d / L.T * tray.clientWidth); r.classList.add('over'); r.style.width = pct(d) + '%'; r.style.left = pct(s) + '%'; tray.append(r);
     r.animate([{ transform: 'translateY(-70px)', opacity: 0 }, { transform: 'none', opacity: 1, offset: .2 }, { transform: 'translateX(-5px)', offset: .3 }, { transform: 'translateX(5px)', offset: .4 }, { transform: 'translateX(-3px)', offset: .5 }, { transform: 'none', opacity: 1, offset: .58 }, { transform: 'translateY(190px) rotate(9deg)', opacity: 0 }], { duration: 1050, easing: 'ease-in-out' }).onfinish = () => r.remove();
@@ -122,13 +122,13 @@
     $('#result').hidden = $('#gf').hidden = false; $('#keys').hidden = true; CQ.tab($('#tabGuide'));
     const i = CQ.LEVELS.indexOf(L), nx = $('#next'); nx.hidden = i < 0; if (i >= 0) nx.firstChild.textContent = i === CQ.LEVELS.length - 1 ? 'Back to level 1' : 'Next level';
     levelMarks(); wall(k); CQ.racePending = true;
-    if (stars === 3) confetti();
+    if (stars === 3) confetti(); CQ.look($('#result')); CQ.burst($('#stars'), 16);
     if (L.kind !== 'plain' && L.kind !== 'coin') scene(); else badge();
   }
-  function badge() { const b = document.createElement('div'); b.className = 'badge'; b.textContent = L.done; tray.append(b); if (L.kind === 'coin' || L.own) setTimeout(() => { if (!RM && b.isConnected) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => b.remove(); }, 1900); }
+  function badge() { const b = document.createElement('div'); b.className = 'badge'; b.textContent = L.done; tray.append(b); if (L.kind === 'coin' || L.own) setTimeout(() => { if (!CQ.RM && b.isConnected) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500 }).onfinish = () => b.remove(); }, 1900); }
   /* each setting ends in its own way: the truck leaves, the envelope is posted */
   async function scene() {
-    const mine = turn; badge(); if (RM) return;
+    const mine = turn; badge(); if (CQ.RM) return;
     await sleep(900); if (turn !== mine) return;
     const away = L.kind === 'box' ? [tray, prop] : L.kind === 'stamp' ? [tray] : [];
     const far = innerWidth + 200;
@@ -139,10 +139,10 @@
     await sleep(1300); if (turn === mine) $$('.badge', tray).forEach(b => b.remove());
   }
   function confetti() {
-    if (RM) return;
+    if (CQ.RM) return;
     for (let i = 0; i < 30; i++) {
       const b = document.createElement('i'), d = i % 8 + 1; b.className = 'bit';
-      b.style.cssText = `left:${Math.random() * 100}vw;width:${12 + d * 4}px;background:${color(d)}`; document.body.append(b);
+      b.style.cssText = `left:${Math.random() * 100}vw;width:${12 + d * 4}px;background:${i % 3 ? color(d) : '#F4B63F'}`; document.body.append(b);
       b.animate([{ transform: `rotate(${Math.random() * 90}deg)` }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 80}px) rotate(${Math.random() * 640 - 320}deg)` }], { duration: 1700 + Math.random() * 1500, delay: Math.random() * 350, easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'backwards' }).onfinish = () => b.remove();
     }
   }
@@ -186,7 +186,7 @@
   }
   function paintWall() { if (!geo) layout(); if (!geo) return; cx.clearRect(0, 0, geo.W, geo.H); ways.forEach((_, i) => paintRow(i, 1)); }
   function animateRows(list, stagger) {
-    if (RM || !geo || $('#paneWays').hidden) { paintWall(); return; }
+    if (CQ.RM || !geo || $('#paneWays').hidden) { paintWall(); return; }
     const t0 = performance.now(); list.forEach((i, j) => grow.set(i, t0 + j * stagger));
     cancelAnimationFrame(raf);
     (function f(now) {
@@ -274,7 +274,7 @@
   function setGuide(g, loud) {
     guide = g; CQ.guide = g;
     $$('#gFace,#cFace,#dFace,.runner img').forEach(i => { i.src = CQ.face(g.id); });
-    $('#gName').textContent = g.short; CQ.chosen(g);
+    $('#gName').textContent = g.short; CQ.chosen(g); CQ.orbit($('#cHalo'), g.id, loud); CQ.orbit($('#gHalo'), g.id);
     if (loud) speak('“' + g.q + '”');
   }
   setGuide(guide);
@@ -302,7 +302,7 @@
         l.dataset.out = plan.out; html(out, `<b>${txt[0]}</b>${txt[1]}`); t.setAttribute('aria-label', `${r.name}: ${shortText(st) || 'nothing'}`); res(performance.now() - t0);
       };
       const place = () => { const d = st[i++], e = rod(L, d, Math.min(d, L.T - p) / L.T * W * .95); e.style.width = pct(d) + '%'; if (p + d > L.T) { e.classList.add('over'); e.style.left = pct(p) + '%'; const edge = document.createElement('i'); edge.className = 'edge'; t.append(edge); } else if (dur > 90) e.classList.add('new'); t.append(e); p += d; out.textContent = `${Math.min(p, 9999)} so far`; };
-      if (RM) { while (i < st.length) place(); end(); return; }
+      if (CQ.RM) { while (i < st.length) place(); end(); return; }
       (function step() { if (tok !== token) return res(null); if (i >= st.length) return end(); place(); setTimeout(step, dur); })();
     });
   }
@@ -338,7 +338,7 @@
     else c.push(`The rookie arrived by luck, with ${count(k.steps.length)}.`);
     if (n.out === 'stuck') c.push(`Using only the smallest cannot make ${L.T}, because ${Math.min(...L.coins)} does not divide it.`);
     else if (n.steps.length > best * 3) c.push(`The penny counter needed ${count(n.steps.length)}. Correct, but slow.`);
-    html($('#comment'), `<b>${guide.short}:</b> ${c.join(' ')}`); $('#report').hidden = false;
+    html($('#comment'), `<b>${guide.short}:</b> ${c.join(' ')}`); $('#report').hidden = false; CQ.burst($('.pod .h1'), 14);
   }
   $('#race').onclick = race;
   CQ.shown.rivals = () => { if (CQ.racePending) race(); };

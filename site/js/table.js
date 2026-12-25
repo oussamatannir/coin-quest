@@ -1,7 +1,7 @@
 /* Coin Quest: Bellman's table, one cell at a time. */
 (function () {
   'use strict';
-  const { $, $$, plural, rod, html, RM } = CQ, L = { kind: 'plain', coins: [] };
+  const { $, $$, plural, rod, html } = CQ, L = { kind: 'plain', coins: [] };
   let queue = [], timer = null, cells = [], coins = [], T = 0;
   const wrap = $('#dpWrap'), bar = $('#dpRod');
 
@@ -31,14 +31,14 @@
       const a = cells[s.i][s.t - s.d], b = cells[s.i][s.t - s.d + 1]; a.classList.add('left');
       bar.style.cssText = `opacity:1;top:${c.offsetTop + c.offsetHeight - 6}px;left:${b.offsetLeft}px;width:${c.offsetLeft + c.offsetWidth - b.offsetLeft}px`;
     } else bar.style.opacity = 0;
-    const x = c.offsetLeft - wrap.clientWidth / 2; if (Math.abs(wrap.scrollLeft - x) > wrap.clientWidth / 3.2) wrap.scrollTo({ left: x, behavior: RM || timer ? 'auto' : 'smooth' });
+    const x = c.offsetLeft - wrap.clientWidth / 2; if (Math.abs(wrap.scrollLeft - x) > wrap.clientWidth / 3.2) wrap.scrollTo({ left: x, behavior: CQ.RM || timer ? 'auto' : 'smooth' });
     say(`<b>${who}:</b> To make <b>${s.t}</b> with coins up to <b>${s.d}</b>: skip the ${s.d}, <b>${plural(s.up, 'way')}</b>` + (s.t >= s.d ? `; use a ${s.d}, then <i>C</i>(${s.i}, ${s.t} − ${s.d}) = <b>${s.left}</b>. Total <b>${s.up} + ${s.left} = ${s.v}</b>.` : `. A ${s.d} does not fit into ${s.t}, so the cell stays <b>${s.v}</b>.`));
   }
   const speed = () => 960 - +$('#dpSpeed').value;
   $('#dpGo').onclick = () => {
     if (timer) { stop(); return; }
     if (!queue.length || queue.length === coins.length * (T + 1)) setup();
-    if (RM) { while (queue.length) one(); one(); return; }
+    if (CQ.RM) { while (queue.length) one(); one(); return; }
     timer = setInterval(one, speed()); face(true); one();
   };
   $('#dpStep').onclick = () => { stop(); if (!queue.length && $('.ans', $('#dpTable'))) setup(); one(); };

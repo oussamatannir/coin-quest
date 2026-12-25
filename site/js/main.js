@@ -20,7 +20,8 @@
     }
     if (puzzle) CQ.openHash();
     if (CQ.shown[s.id]) CQ.shown[s.id](item);
-    if (moved) { scrollTo(0, 0); if (!first) $('h1', s.el).focus({ preventScroll: true }); }
+    CQ.cue(s.id);
+    if (moved) { $('.steps').style.setProperty('--p', (i + 1) / SEC.length); scrollTo(0, 0); if (!first) $('h1', s.el).focus({ preventScroll: true }); }
   }
   btn.onclick = () => { const o = nav.classList.toggle('open'); btn.setAttribute('aria-expanded', String(o)); if (o) links[0].focus({ preventScroll: true }); };
   nav.addEventListener('click', e => { if (e.target.closest('a')) shut(); });

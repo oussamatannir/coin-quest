@@ -12,7 +12,7 @@
     if (!ORDER.some(o => o[0] === id)) id = 'leibniz'; open = id;
     const p = P[id], i = ORDER.findIndex(o => o[0] === id), at = k => ORDER[(i + k + ORDER.length) % ORDER.length][0], lab = CQ.MINDS.find(m => m.id === p.lab);
     $$('a', list).forEach((a, k) => { if (k === i) { a.setAttribute('aria-current', 'true'); const u = list, li = a.parentElement; if (u.scrollWidth > u.clientWidth) u.scrollLeft = li.offsetLeft - u.clientWidth / 2 + li.clientWidth / 2; } else a.removeAttribute('aria-current'); });
-    html(box, `<div class="p-pic">${CQ.pic(id)}</div><div class="p-txt"><h2>${p.name}</h2><p class="p-life">${p.life}</p>${p.bio.map(t => `<p>${t}</p>`).join('')}<h3>In the story of partitions</h3><p>${p.part}</p>
+    html(box, `<div class="p-pic frame">${CQ.pic(id)}${CQ.sats(id)}</div><div class="p-txt"><h2>${p.name}</h2><p class="p-life">${p.life}</p>${p.bio.map(t => `<p>${t}</p>`).join('')}<h3>In the story of partitions</h3><p>${p.part}</p>
       <div class="p-end"><p class="p-src">Sources: ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${s[0]}</a>`).join(', ')}.</p><a class="btn" href="#ideas/${p.lab}">Try the discovery of ${lab.yr}${icon('arrow')}</a></div></div>
       <nav class="turner" aria-label="Previous and next mathematician"><a href="#minds/${at(-1)}" id="pPrev">${icon('back')}<span><small>Previous</small>${P[at(-1)].name}</span></a><span class="n">${i + 1} of ${ORDER.length}</span><a href="#minds/${at(1)}" id="pNext"><span><small>Next</small>${P[at(1)].name}</span>${icon('arrow')}</a></nav>`);
   }

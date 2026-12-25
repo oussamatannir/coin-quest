@@ -21,7 +21,7 @@
     let t = msg;
     if (!t && s === n) {
       if (perfect(purse, n)) {
-        const k = desc(purse).join(','), again = found[n].has(k); found[n].add(k); save();
+        const k = desc(purse).join(','), again = found[n].has(k); found[n].add(k); save(); if (!again) CQ.confetti();
         t = `Perfect. Every amount from 1 to ${n} has exactly one payment.${again ? ' You already have this purse.' : ''}`;
       } else { const i = w.findIndex((v, i) => i && v !== 1); t = `Not yet: ${i} ${w[i] ? `can be paid in ${w[i]} ways` : 'cannot be paid'}.`; }
     }

@@ -28,6 +28,7 @@
 <script src="js/maths.js" defer></script>
 <script src="js/core.js" defer></script>
 <script src="js/data.js" defer></script>
+<script src="js/feel.js" defer></script>
 <script src="js/game.js" defer></script>
 <script src="js/own.js" defer></script>
 <script src="js/apps.js" defer></script>
@@ -82,6 +83,7 @@
       <li class="gap" role="presentation"></li>
       <li><a href="#credits">Credits</a></li>
     </ul>
+    <button class="motion" id="motion" type="button"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg>Pause motion</button>
   </nav>
   <p class="by">Created by<b>Oussama Tannir</b></p>
 </header>
@@ -94,7 +96,7 @@
   <div class="choose">
     <div class="tiles" id="tiles" role="group" aria-label="Mathematicians"></div>
     <div class="chosen">
-      <img id="cBig" src="img/people/nasser-face.webp" width="320" height="320" alt="">
+      <div class="halo" id="cHalo"><img id="cBig" src="img/people/nasser-face.webp" width="320" height="320" alt=""></div>
       <blockquote id="cQuote"></blockquote>
       <p class="c-name"><b id="cName"></b><span id="cYears"></span></p>
       <p class="c-act"><a class="btn main" id="cGo" href="#play">Play</a><a class="btn" id="cBio" href="#nasser">Read the profile</a></p>
@@ -128,8 +130,8 @@
       <div class="pick">
         <div class="coins" id="coins" role="group" aria-label="Coins"></div>
         <div class="act">
-          <button class="btn" id="undo" type="button"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
-          <button class="btn" id="restart" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Start over</button>
+          <button class="btn quiet" id="undo" type="button"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+          <button class="btn quiet" id="restart" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Start over</button>
         </div>
       </div>
       <p class="state" id="state" aria-live="polite"></p>
@@ -145,7 +147,7 @@
         <button type="button" role="tab" id="tabWays" aria-controls="paneWays" aria-selected="false" tabindex="-1">Ways <span id="waysCount">0/31</span></button>
       </div>
       <div class="pane guide" id="paneGuide" role="tabpanel" aria-labelledby="tabGuide">
-        <div class="g-top"><img id="gFace" src="img/people/nasser-face.webp" width="72" height="72" alt=""><p><b id="gName">Dr. Nasser</b><a href="#start">Change guide</a></p></div>
+        <div class="g-top"><span class="halo" id="gHalo"><img id="gFace" src="img/people/nasser-face.webp" width="72" height="72" alt=""></span><p><b id="gName">Dr. Nasser</b><a href="#start">Change guide</a></p></div>
         <p class="g-say" id="gSay" aria-live="polite">Pick a coin to make your first jump.</p>
         <button class="btn" id="hint" type="button"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg>Ask for a hint</button>
         <div class="gf" id="gf" hidden></div>
@@ -187,7 +189,7 @@
       <div class="p-top"><span>Total of the purse</span><div class="seg" id="pSeg" role="group" aria-label="Total of the purse"></div></div>
       <div class="tray" id="pTray" role="group" aria-label="Coins in the purse"></div>
       <div class="cells" id="pCells"></div>
-      <div class="pick"><div class="coins" id="pCoins" role="group" aria-label="Coins to add"></div><div class="act"><button class="btn" id="pClear" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Empty the purse</button></div></div>
+      <div class="pick"><div class="coins" id="pCoins" role="group" aria-label="Coins to add"></div><div class="act"><button class="btn quiet" id="pClear" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Empty the purse</button></div></div>
       <p class="state" id="pState" aria-live="polite"></p>
     </div>
     <div class="purse-side">
@@ -247,7 +249,7 @@
 
 <section id="nasser" data-name="Dr. Nasser" aria-labelledby="h-nasser" class="nasser" hidden>
   <div class="nas-id">
-    <img src="img/dr-nasser.webp" width="600" height="600" alt="Portrait of Dr. Mohamad N. Nasser">
+    <div class="frame"><img src="img/dr-nasser.webp" width="600" height="600" alt="Portrait of Dr. Mohamad N. Nasser"><span class="sat" aria-hidden="true"></span><span class="sat" aria-hidden="true"></span></div>
     <ul class="nas-links">
         <li><a href="https://www.bau.edu.lb/Staff/science/Mohamad-Nasser/1188" rel="noopener noreferrer" target="_blank">Beirut Arab University<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
         <li><a href="https://www.linkedin.com/in/mohamad-nasser-b66a63144/" rel="noopener noreferrer" target="_blank">LinkedIn<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>

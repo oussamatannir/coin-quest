@@ -14,6 +14,11 @@
   ];
   /* what one piece is called in each setting */
   CQ.NOUN = { coin: 'coin', box: 'bundle', stamp: 'stamp', server: 'machine', table: 'table', pill: 'tablet', plain: 'coin' };
+  /* the coins that circle each portrait: numbers from that person's part of the story */
+  CQ.ORBIT = {
+    nasser: ['5', '10', '25'], euler: ['1', '2', '5'], ramanujan: ['5', '7', '11'], leibniz: ['3', '5', '7'], polya: ['10', '25', '50'], hardy: ['π', 'e', '√3'],
+    macmahon: ['4', '2', '1'], jbernoulli: ['1', '2', '3'], ono: ['p', 'n', '24'], bellman: ['1', '2', '5'], kozen: ['1', '3', '4'], zaks: ['1', '3', '4']
+  };
   CQ.GUIDES = [
     { id: 'nasser', name: 'Dr. Mohamad N. Nasser', short: 'Dr. Nasser', yr: 'MATH 456', q: 'You are scientists, figure it out!', real: true },
     { id: 'euler', name: 'Leonhard Euler', short: 'Euler', yr: '1707–1783', q: 'Multiply the series, then read the coefficient. That is the whole method.' },

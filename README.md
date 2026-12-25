@@ -12,7 +12,7 @@ Every coin is a rod as long as its value, so an amount is a length to fill exact
 
 ## What is in it
 
-The site is eleven short sections with a Next button, starting with the choice of a mathematician who then plays beside you.
+The site is eleven short sections with a Next button, starting with the choice of a mathematician who then plays beside you. One gold button glows at a time: the next thing to press.
 
 - **Eight levels** on coins, boxes, stamps, servers, tables and tablets, with stars, hints, a choice of nine guides and a wall that collects every way you find.
 - **Four rivals**: a greedy cashier, a random rookie, a penny counter and a dynamic programming planner, with a written report of each race.
@@ -23,7 +23,7 @@ The site is eleven short sections with a Next button, starting with the choice o
 - **Eleven short biographies**, each with its sources.
 - **Your own puzzle**, shared as a link.
 
-It works on phones, tablets and laptops, by touch, mouse or keyboard, and it respects the reduced-motion setting.
+It works on phones, tablets and laptops, by touch, mouse or keyboard, and it respects the reduced-motion setting. A switch in the menu pauses all movement.
 
 ## Run it
 
@@ -47,6 +47,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no requests
 | `site/js/table.js`, `turn.js`, `purse.js`, `own.js` | Bellman's table, the proof, the perfect purse, your own puzzle |
 | `site/js/people.js`, `apps.js`, `data.js` | Biographies, real-life uses, levels and guides |
 | `site/js/main.js` | Moving between the sections |
+| `site/js/feel.js` | The gold cue, the coins that circle a portrait, and the motion switch |
 | `vercel.json` | Security headers for the live site |
 | `tools/` | Scripts that crop the portraits and draw the icons and share picture |
 

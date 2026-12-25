@@ -1,7 +1,7 @@
 /* Coin Quest: eight moments in the history of partitions, each with a working model. */
 (function () {
   'use strict';
-  const { $, $$, S, RM, EASE, html, icon, fmt, sleep, plural, drawIn, countUp, whenSeen, minCoins, greedy, countWays, partitions, partsBig, shortText, rod, color } = CQ;
+  const { $, $$, S, EASE, html, icon, fmt, sleep, plural, drawIn, countUp, whenSeen, minCoins, greedy, countWays, partitions, partsBig, shortText, rod, color } = CQ;
   /* first series, second series, the wrong ones */
   const MAIN = '#1F3F75', SOFT = '#8FABD6', WRONG = '#B23B3B';
   const PB = partsBig(2000), PN = PB.slice(0, 201).map(Number);
@@ -37,7 +37,7 @@
           const svg = $('#lzBars'), f = frame(svg, 420, 250, [22, 4, 28, 30]), bw = (f.x1 - f.x0) / 8, ys = v => f.y0 - v / 22 * (f.y0 - f.y1); axes(svg, f, [], [[0, '0'], [11, '11'], [22, '22']], null, ys);
           for (let n = 1; n <= 8; n++) {
             const x = f.x0 + (n - 1) * bw + bw * .16, h = f.y0 - ys(P8[n]), r = S('rect', { x, y: f.y0 - h, width: bw * .68, height: h, rx: 3, fill: n >= 3 && n <= 6 ? MAIN : SOFT, opacity: n === sel ? 1 : .7 }, svg);
-            if (!RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 700, delay: n * 45, easing: EASE, fill: 'backwards' }); }
+            if (!CQ.RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 700, delay: n * 45, easing: EASE, fill: 'backwards' }); }
             const c = n === sel ? 'hi' : ''; S('text', { x: x + bw * .34, y: f.y0 - h - 7, 'text-anchor': 'middle', class: c }, svg).textContent = P8[n]; S('text', { x: x + bw * .34, y: f.y0 + 19, 'text-anchor': 'middle', class: c }, svg).textContent = n;
           }
         }
@@ -72,7 +72,7 @@
         };
         const nd = []; (function g(n, k, min, cur) { if (k === 0) { if (n === 0) nd.push([...cur]); return; } for (let a = min; a <= n; a++) { if (a * k + k * (k - 1) / 2 > n) break; cur.push(a); g(n - a, k - 1, a + 1, cur); cur.pop(); } })(50, 7, 1, []);
         whenSeen($('#nuC'), () => countUp($('#nuC'), nd.length, 1300), .1);
-        const ex = () => { const p = [...nd[Math.floor(Math.random() * nd.length)]].reverse(), b = $('#nuChips'), W = b.clientWidth || 400; b.textContent = ''; b.setAttribute('aria-label', p.join(' + ') + ' = 50'); p.forEach((v, i) => { const r = rod({ kind: 'plain' }, v, v / 50 * W); r.style.width = v * 2 + '%'; if (!RM) r.animate([{ transform: 'translateY(-24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 50, easing: EASE, fill: 'backwards' }); b.append(r); }); };
+        const ex = () => { const p = [...nd[Math.floor(Math.random() * nd.length)]].reverse(), b = $('#nuChips'), W = b.clientWidth || 400; b.textContent = ''; b.setAttribute('aria-label', p.join(' + ') + ' = 50'); p.forEach((v, i) => { const r = rod({ kind: 'plain' }, v, v / 50 * W); r.style.width = v * 2 + '%'; if (!CQ.RM) r.animate([{ transform: 'translateY(-24px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: i * 50, easing: EASE, fill: 'backwards' }); b.append(r); }); };
         $('#nuGo').onclick = ex; ex();
       } },
     { id: 'hardy', who: ['hardy', 'ramanujan'], name: 'Hardy and Ramanujan', yr: '1918', idea: 'The size of <i>p</i>(<i>n</i>), without counting',
@@ -180,7 +180,7 @@
           axes(svg, f, [1, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v <= N), [[0, '0'], [Math.round(top / 2), String(Math.round(top / 2))], [top, String(top)]], xs, ys);
           for (let t = 1; t <= N; t++) {
             const o = opt[t - 1], g = gr[t - 1], bad = o !== null && (g === null || g > o); if (bad && !first) first = t; if (bad) S('rect', { x: xs(t) - bw / 2, y: f.y1, width: bw, height: f.y0 - f.y1, fill: 'rgba(178,59,59,.13)' }, svg);
-            if (o !== null) { const r = S('rect', { x: xs(t) - bw * .32, y: ys(o), width: bw * .64, height: f.y0 - ys(o), rx: Math.min(2, bw * .2), fill: SOFT }, svg); if (!RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 500, delay: t * 8, easing: EASE, fill: 'backwards' }); } }
+            if (o !== null) { const r = S('rect', { x: xs(t) - bw * .32, y: ys(o), width: bw * .64, height: f.y0 - ys(o), rx: Math.min(2, bw * .2), fill: SOFT }, svg); if (!CQ.RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 500, delay: t * 8, easing: EASE, fill: 'backwards' }); } }
             if (g !== null && o !== null) S('circle', { cx: xs(t), cy: ys(g), r: Math.min(4.5, bw * .34), fill: g > o ? WRONG : '#fff', stroke: g > o ? '#fff' : '#14213A', 'stroke-width': 1.2 }, svg); if (bad && g === null) S('text', { x: xs(t), y: f.y1 - 4, 'text-anchor': 'middle', class: 'hi' }, svg).textContent = '×';
           }
           const nt = $('#kzN');
@@ -200,7 +200,7 @@
         const dg = PB.map(v => v.toString().length), svg = $('#onC'), f = frame(svg, sm ? 400 : 640, 230, [10, 14, 28, 34]), xs = n => f.x0 + n / 2000 * (f.x1 - f.x0), ys = v => f.y0 - v / dg[2000] * (f.y0 - f.y1); axes(svg, f, [0, 500, 1000, 1500, 2000], [[0, '0'], [20, '20'], [dg[2000], String(dg[2000])]], xs, ys);
         let d = ''; for (let n = 1; n <= 2000; n += 5) d += (n > 1 ? 'L' : 'M') + xs(n).toFixed(1) + ' ' + ys(dg[n]).toFixed(1); const p = S('path', { d, fill: 'none', stroke: MAIN, 'stroke-width': 3 }, svg), k = S('circle', { r: 7, fill: MAIN, stroke: '#fff', 'stroke-width': 2 }, svg); whenSeen(svg, () => drawIn(p));
         const sl = $('#onN'), v = $('#onV'); let raf = 0;
-        const upd = () => { const n = +sl.value, s = PB[n].toLocaleString('en-US'); $('#onNv').textContent = n; $('#onD').textContent = dg[n]; move(k, { cx: xs(n), cy: ys(dg[n]) }); cancelAnimationFrame(raf); if (RM) { v.textContent = `p(${n}) = ${s}`; return; } let i = 0; (function f() { i += 3; v.textContent = `p(${n}) = ` + s.replace(/\d/g, (c, j) => (j < i ? c : '0123456789'[Math.random() * 10 | 0])); if (i < s.length) raf = requestAnimationFrame(f); })(); }; sl.oninput = upd; upd();
+        const upd = () => { const n = +sl.value, s = PB[n].toLocaleString('en-US'); $('#onNv').textContent = n; $('#onD').textContent = dg[n]; move(k, { cx: xs(n), cy: ys(dg[n]) }); cancelAnimationFrame(raf); if (CQ.RM) { v.textContent = `p(${n}) = ${s}`; return; } let i = 0; (function f() { i += 3; v.textContent = `p(${n}) = ` + s.replace(/\d/g, (c, j) => (j < i ? c : '0123456789'[Math.random() * 10 | 0])); if (i < s.length) raf = requestAnimationFrame(f); })(); }; sl.oninput = upd; upd();
       } }
   ];
 
@@ -210,7 +210,7 @@
   let open = '';
   function openMind(id) {
     const m = MINDS.find(x => x.id === id) || MINDS[0]; if (m.id === open) return; open = m.id;
-    $$('button', bar).forEach(b => { const on = b.dataset.id === open; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' }); });
+    $$('button', bar).forEach(b => { const on = b.dataset.id === open; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.clientWidth / 2, behavior: CQ.RM ? 'auto' : 'smooth' }); });
     ex.setAttribute('aria-labelledby', 'tab-' + open);
     html(ex, `<div class="exhibit"><article class="plate"><div class="who">${m.who.map(w => `<a href="#minds/${w}" aria-label="Biography of ${CQ.PEOPLE[w].name}">${CQ.pic(w, 'face')}</a>`).join('')}<h2>${m.idea}</h2></div><p>${m.plain}</p><div class="formal f-${m.id}">${m.formal}</div><ul class="remember">${m.remember.map(r => `<li>${r}</li>`).join('')}</ul></article><div class="lab"><p class="hint"><b>Try it.</b> ${m.lab}</p><div class="lab-body" id="labBody"></div></div></div>`);
     m.init($('#labBody'));

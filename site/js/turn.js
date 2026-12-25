@@ -1,7 +1,7 @@
 /* Coin Quest: conjugation, a proof the visitor carries out by turning a Ferrers diagram. */
 (function () {
   'use strict';
-  const { $, $$, S, RM, partitions, conjugate, plural } = CQ;
+  const { $, $$, S, partitions, conjugate, plural } = CQ;
   let n = 6, m = 3, A = [], B = [], sel = null, turned = false;
   const id = p => p.join(' + ');
 
@@ -22,7 +22,7 @@
     from.forEach((len, r) => { for (let c = 0; c < len; c++) o.push([r, c]); });
     o.forEach(([r, c]) => {
       const el = S('circle', { r: cell * .39, fill: animate ? '#6388C0' : '#14294D' }, g), a = [c, r], b = animate ? [r, c] : a, at = ([x, y]) => `translate(${(x + .5) * cell}px,${(y + .5) * cell}px)`;
-      el.style.transform = at(b); if (animate && !RM) el.animate([{ transform: at(a) }, { transform: at(b) }], { duration: 620, easing: 'cubic-bezier(.3,0,.1,1)', delay: (r + c) * 18, fill: 'backwards' });
+      el.style.transform = at(b); if (animate && !CQ.RM) el.animate([{ transform: at(a) }, { transform: at(b) }], { duration: 620, easing: 'cubic-bezier(.3,0,.1,1)', delay: (r + c) * 18, fill: 'backwards' });
     });
     svg.setAttribute('aria-label', `Diagram of ${id(p)}`);
   }
@@ -34,7 +34,7 @@
     [['A', '#tA'], ['B', '#tB']].forEach(([s, q]) => $$('.fcard', $(q)).forEach(b => { b.setAttribute('aria-pressed', String(!!sel && sel.side === s && b.dataset.p === id(sel.p))); b.classList.toggle('mate', !!sel && turned && sel.side !== s && b.dataset.p === id(c)); }));
   }
   function flip() {
-    const p = sel.p, c = conjugate(p); turned = !turned; if (turned) big(c, true); else big(p, false), RM || big2(p);
+    const p = sel.p, c = conjugate(p); turned = !turned; if (turned) big(c, true); else big(p, false), CQ.RM || big2(p);
     marks(); $('#tSay').textContent = turned ? (id(p) === id(c) ? `${id(p)}: this diagram is its own partner.` : `${id(p)} becomes ${id(c)}.`) : `Turned back. ${id(p)} is restored.`;
   }
   function big2(p) { big(p, true); $$('circle', svg).forEach(e => e.setAttribute('fill', '#14294D')); }

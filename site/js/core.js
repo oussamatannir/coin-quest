@@ -4,7 +4,6 @@
   const CQ = window.CQ;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const EASE = 'cubic-bezier(.16,1,.3,1)';
 
   /* The security policy forbids style="" in markup, so templates carry data-s
@@ -17,19 +16,19 @@
   function add(el, markup) { const t = document.createElement('template'); t.innerHTML = markup; style(t.content); el.append(t.content); return el.lastElementChild; }
   const icon = id => `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const fmt = v => v.toLocaleString('en-US');
-  const sleep = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+  const sleep = ms => new Promise(r => setTimeout(r, CQ.RM ? 0 : ms));
   const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
   const NS = 'http://www.w3.org/2000/svg';
   function S(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const k in a) if (a[k] !== undefined) e.setAttribute(k, a[k]); if (parent) parent.append(e); return e; }
   function drawIn(path, ms = 1400) {
-    if (RM) return;
+    if (CQ.RM) return;
     const n = path.getTotalLength();
     path.style.strokeDasharray = n;
     path.animate([{ strokeDashoffset: n }, { strokeDashoffset: 0 }], { duration: ms, easing: EASE }).onfinish = () => { path.style.strokeDasharray = ''; };
   }
   function countUp(el, to, ms = 800) {
-    if (RM) { el.textContent = fmt(to); el.dataset.v = to; return; }
+    if (CQ.RM) { el.textContent = fmt(to); el.dataset.v = to; return; }
     const from = +(el.dataset.v || 0), t0 = performance.now(), id = (el._run = (el._run || 0) + 1);
     el.dataset.v = to;
     (function f(t) {
@@ -64,6 +63,11 @@
   };
 
 
+  /* movement follows the system setting unless the visitor has used the switch in the menu */
+  const wish = store.get('motion'), page = document.documentElement.classList;
+  if (wish === 'off' || (wish !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches)) page.add('still');
+  Object.defineProperty(CQ, 'RM', { get: () => page.contains('still') });
+
   /* one hue, nine shades. In a puzzle a longer rod is always a darker one */
   const RAMP = ['#D5E0F0', '#B9CBE6', '#9BB4DA', '#7E9DCD', '#6388C0', '#41679F', '#2F5186', '#213F6E', '#14294D'];
   const color = k => RAMP[k], onDark = k => k > 4;
@@ -96,5 +100,5 @@
   /* what a section has to redraw when it comes into view, because only then its width is known */
   const shown = {};
 
-  Object.assign(CQ, { tab, shown, shade, $, $$, RM, EASE, html, add, icon, fmt, sleep, plural, S, drawIn, countUp, whenSeen, toast, store, color, onDark, tone, rod, waysText, shortText });
+  Object.assign(CQ, { tab, shown, shade, $, $$, EASE, html, add, icon, fmt, sleep, plural, S, drawIn, countUp, whenSeen, toast, store, color, onDark, tone, rod, waysText, shortText });
 })();

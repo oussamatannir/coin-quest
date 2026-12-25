@@ -18,6 +18,31 @@ const PEOPLE = ['leibniz', 'jbernoulli', 'euler', 'macmahon', 'hardy', 'ramanuja
   const go = async (p, h) => { await p.evaluate(h => { location.hash = h; }, h); await p.waitForFunction(id => { const e = document.getElementById(id); return e && !e.hidden; }, h.startsWith('#p=') ? 'play' : h.slice(1).split('/')[0]); };
   const type = async (p, keys) => { for (const k of keys) await p.keyboard.press(k); };
 
+  jobs.push(async () => { // one gold cue on every screen, and it moves on when the thing has been done
+    const p = await open(), cue = () => p.$$eval('.cue', a => a.map(e => e.id || e.className).join()), is = async (id, m) => { await p.waitForTimeout(60); const c = await cue(); ok(c === id, `cue ${m}: ${c}`); };
+    await is('cGo', 'start'); await p.click('#cGo'); await is('coins', 'play'); await type(p, '432'); await is('next', 'won'); await p.click('#next'); await is('coins', 'next level');
+    await go(p, '#life'); await is('fwd', 'real life'); await go(p, '#table'); await is('dpGo', 'table'); await p.click('#dpGo'); await is('fwd', 'table filled'); await go(p, '#turn'); await is('tGo', 'proof'); await p.click('#tGo'); await is('fwd', 'proof turned');
+    await go(p, '#purse'); await is('pCoins', 'purse'); await go(p, '#ideas/euler'); await is('euGo', 'Euler'); await p.click('#euGo'); await is('fwd', 'Euler done'); await go(p, '#minds/euler'); await is('fwd', 'biography');
+    await go(p, '#rivals'); await is('race', 'rivals'); await p.click('#race'); await p.waitForSelector('#report:not([hidden])'); await is('fwd', 'race over');
+    for (const [id, n] of [['euler', '125'], ['hardy', 'πe√3'], ['ramanujan', '5711']]) { await go(p, '#minds/' + id); ok(await p.$$eval('#person .sat', a => a.map(e => e.textContent).join('')) === n, 'coins of ' + id); }
+    await p.context().close();
+  });
+  jobs.push(async () => { // the motion switch starts from the system setting and is remembered
+    for (const [set, first] of [['reduce', true], ['no-preference', false]]) {
+      const p = await open('', { reducedMotion: set }), still = () => p.evaluate(() => document.documentElement.classList.contains('still')), spins = () => p.evaluate(() => document.getAnimations().filter(a => a.effect.getTiming().iterations === Infinity).length);
+      ok(await still() === first, 'motion follows ' + set); ok((await spins() > 0) !== first, 'endless motion ' + set); await p.click('#motion'); ok(await still() !== first, 'switch ' + set); ok((await spins() > 0) === first, 'endless motion switched ' + set);
+      await p.reload(); await p.waitForSelector('#levels button', { state: 'attached' }); ok(await still() !== first, 'switch remembered ' + set); ok(await text(p, '#motion') === (first ? 'Pause motion' : 'Play motion'), 'switch names its action'); await p.context().close();
+    }
+  });
+  for (const [w, h] of [[390, 664], [360, 560], [844, 340]]) jobs.push(async () => { // a real phone: touch, motion on
+    const p = await open('', { viewport: { width: w, height: h }, reducedMotion: 'no-preference', hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true, deviceScaleFactor: 2 }) }), wide = async m => { const x = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(x <= 0, `touch ${w} ${m}: ${x} too wide`); };
+    await wide('start'); await p.tap('#tiles [data-id=euler]'); ok(/coefficient/.test(await text(p, '#cQuote')), 'touch chooses'); await p.tap('#menuBtn'); await p.tap('#menu a[href="#play"]'); await p.waitForSelector('#play:not([hidden])');
+    for (const i of [4, 3, 2]) await p.tap(`#coins button:nth-child(${i})`); await p.waitForSelector('#result:not([hidden])'); await p.waitForTimeout(900);
+    const see = await p.evaluate(() => { const r = document.querySelector('#next').getBoundingClientRect(), b = document.querySelector('.steps').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= b.top + 1 && !!e.closest('#next'); }); ok(see || h < 400, `touch ${w}: next level is in view after winning`);
+    await p.tap('#next'); ok(/6/.test(await text(p, '#goal')), 'touch next level');
+    for (const s of SECTIONS) { await go(p, '#' + s); await p.waitForTimeout(700); await wide(s); }
+    ok(await p.$$eval('button,a.btn,input', a => a.every(e => getComputedStyle(e).touchAction !== 'auto' || e.tagName === 'INPUT')), 'no double-tap zoom'); await p.context().close();
+  });
   jobs.push(async () => { // one section at a time: next, back, contents, history, reload
     const p = await open(), shown = () => p.$$eval('main > section', a => a.filter(e => !e.hidden).map(e => e.id).join());
     ok(await shown() === 'start', 'opens on the choice of mathematician'); ok(/Choose your mathematician/.test(await text(p, '#start h1')), 'opening title');
