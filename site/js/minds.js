@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const { $, $$, S, RM, EASE, html, icon, fmt, sleep, plural, drawIn, countUp, whenSeen, minCoins, greedy, countWays, partitions, partsBig, shortText, rod, color } = CQ;
-  const GOLD = '#F0BE2C', SKY = '#9CC9F5', CORAL = '#FF9A80', LEAF = '#A8E0A0';
+  /* first series, second series, the wrong ones */
+  const MAIN = '#1F3F75', SOFT = '#8FABD6', WRONG = '#B23B3B';
   const PB = partsBig(2000), PN = PB.slice(0, 201).map(Number);
 
   /* ---- mathematics markup ---- */
@@ -29,13 +30,13 @@
       remember: ['Order does not matter: 2 + 1 and 1 + 2 are the same partition.', 'Each partition can be drawn as rows of dots, longest row on top. This is a Ferrers diagram.', '<i>p</i>(<i>n</i>) grows fast: <i>p</i>(8) is already 22.'],
       lab: 'Pick <i>n</i>, and every partition of <i>n</i> appears as a picture made of dots. The chart shows how the count grows.',
       init(el) {
-        html(el, `<div class="row2 sp"><div class="seg" id="lzSeg" role="group" aria-label="Choose n"></div><div class="readout"><b id="lzP">7</b><span>partitions</span></div></div><div class="split"><div class="ferrers" id="lzF" tabindex="0" role="region" aria-label="Partitions as dots"></div><svg class="chart" id="lzBars" role="img" aria-label="Bar chart of p(n) for n from 1 to 8"></svg></div><div class="leg2"><span><i data-s="--k:${GOLD}"></i>counted by Leibniz, 1674</span><span><i data-s="--k:${SKY}"></i>other values</span></div>`);
+        html(el, `<div class="row2 sp"><div class="seg" id="lzSeg" role="group" aria-label="Choose n"></div><div class="readout"><b id="lzP">7</b><span>partitions</span></div></div><div class="split"><div class="ferrers" id="lzF" tabindex="0" role="region" aria-label="Partitions as dots"></div><svg class="chart" id="lzBars" role="img" aria-label="Bar chart of p(n) for n from 1 to 8"></svg></div><div class="leg2"><span><i data-s="--k:${MAIN}"></i>counted by Leibniz, 1674</span><span><i data-s="--k:${SOFT}"></i>other values</span></div>`);
         const P8 = PN.slice(0, 9);
         for (let n = 1; n <= 8; n++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = () => show(n); $('#lzSeg').append(b); }
         function bars(sel) {
           const svg = $('#lzBars'), f = frame(svg, 420, 250, [22, 4, 28, 30]), bw = (f.x1 - f.x0) / 8, ys = v => f.y0 - v / 22 * (f.y0 - f.y1); axes(svg, f, [], [[0, '0'], [11, '11'], [22, '22']], null, ys);
           for (let n = 1; n <= 8; n++) {
-            const x = f.x0 + (n - 1) * bw + bw * .16, h = f.y0 - ys(P8[n]), r = S('rect', { x, y: f.y0 - h, width: bw * .68, height: h, rx: 3, fill: n >= 3 && n <= 6 ? GOLD : SKY, opacity: n === sel ? 1 : .5 }, svg);
+            const x = f.x0 + (n - 1) * bw + bw * .16, h = f.y0 - ys(P8[n]), r = S('rect', { x, y: f.y0 - h, width: bw * .68, height: h, rx: 3, fill: n >= 3 && n <= 6 ? MAIN : SOFT, opacity: n === sel ? 1 : .7 }, svg);
             if (!RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 700, delay: n * 45, easing: EASE, fill: 'backwards' }); }
             const c = n === sel ? 'hi' : ''; S('text', { x: x + bw * .34, y: f.y0 - h - 7, 'text-anchor': 'middle', class: c }, svg).textContent = P8[n]; S('text', { x: x + bw * .34, y: f.y0 + 19, 'text-anchor': 'middle', class: c }, svg).textContent = n;
           }
@@ -47,14 +48,14 @@
         show(6);
       } },
     { id: 'euler', who: ['euler'], name: 'Euler', yr: '1748', idea: 'Turn counting into multiplying',
-      plain: 'In 1740 Philippe Naudé asked Euler in a letter how many ways 50 can be written as a sum of 7 different numbers. To answer, Euler multiplied power series, and in his book of 1748 he wrote the partition generating function as a product. Multiplying the factors 1 − <i>x<sup>k</sup></i> themselves gives a surprise: almost every coefficient cancels.',
+      plain: 'In 1740 Philippe Naudé asked Euler in a letter how many ways 50 can be written as a sum of 7 different numbers. To answer, Euler multiplied power series, and in his book of 1748 he wrote the partition generating function as a product. Multiplying the factors <span class="nb">1 − <i>x<sup>k</sup></i></span> themselves gives a surprise: almost every coefficient cancels.',
       formal: M(under('∑', row(mi('n'), mo('≥'), mn(0))), fn('p', mi('n')), sup(mi('x'), mi('n')), mo('='), under('∏', row(mi('k'), mo('≥'), mn(1))), frac(mn(1), oneMinus('k'))) + M(under('∏', row(mi('k'), mo('≥'), mn(1))), pa('('), oneMinus('k'), pa(')'), mo('='), mn(1), mo('−'), mi('x'), mo('−'), sup(mi('x'), mn(2)), mo('+'), sup(mi('x'), mn(5)), mo('+'), sup(mi('x'), mn(7)), mo('−'), mo('…')),
       remember: ['The product of 1/(1 − <i>x<sup>k</sup></i>) generates <i>p</i>(<i>n</i>): read the coefficient of <i>x<sup>n</sup></i>.', 'The product of 1 − <i>x<sup>k</sup></i> keeps only the exponents 1, 2, 5, 7, 12, 15 and so on, the pentagonal numbers.', 'The signs come in pairs: − −, + +, − −, and so on.'],
       lab: 'Multiply (1 − <i>x</i>)(1 − <i>x</i><sup>2</sup>)(1 − <i>x</i><sup>3</sup>)… one factor at a time. Shaded columns can no longer change. Watch the bars cancel.',
       init(el) {
         const N = 40;
-        html(el, `<div class="row2 sp"><button class="btn gold" id="euGo" type="button">${icon('play')}Multiply the factors</button><div class="readout"><b id="euK">0</b><span>of ${N} factors</span></div></div><p class="note" id="euF">1</p><div class="pcols" id="euC" role="img" aria-label="Coefficients of the product, from x to the power 0 to 40">${Array.from({ length: N + 1 }, (_, i) => `<div class="pcol"><div class="u"><i></i></div><div class="d"><i></i></div><span class="lb">${i}</span></div>`).join('')}</div>
-          <div class="row2 sp"><p class="note" id="euN" aria-live="polite">No factors multiplied yet.</p><span class="leg2"><span><i data-s="--k:${GOLD}"></i>positive</span><span><i data-s="--k:${CORAL}"></i>negative</span></span></div>
+        html(el, `<div class="row2 sp"><button class="btn main" id="euGo" type="button">${icon('play')}Multiply the factors</button><div class="readout"><b id="euK">0</b><span>of ${N} factors</span></div></div><div class="row2 sp"><p class="note" id="euF">1</p><span class="leg2"><span><i data-s="--k:${MAIN}"></i>positive</span><span><i data-s="--k:${WRONG}"></i>negative</span></span></div><div class="pcols" id="euC" role="img" aria-label="Coefficients of the product, from x to the power 0 to 40">${Array.from({ length: N + 1 }, (_, i) => `<div class="pcol"><div class="u"><i></i></div><div class="d"><i></i></div><span class="lb">${i}</span></div>`).join('')}</div>
+          <p class="note" id="euN" aria-live="polite">No factors multiplied yet.</p>
           <div class="naude"><div class="readout"><b id="nuC">0</b><span>ways, for Naudé</span></div><div><p class="note"><b>50 as a sum of 7 different numbers.</b> Euler’s method gives 522.</p><div class="chips" id="nuChips" role="img" aria-label="Example"></div><button class="btn" id="nuGo" type="button">${icon('shuffle')}Show another one</button></div></div>`);
         const cols = $('#euC'), st = []; let c = Array(N + 1).fill(0); c[0] = 1; st.push([...c]); for (let k = 1; k <= N; k++) { for (let t = N; t >= k; t--) c[t] -= c[t - k]; st.push([...c]); }
         const mx = Math.max(...st.flat().map(Math.abs)), x = k => (k === 1 ? '<i>x</i>' : `<i>x</i><sup>${k}</sup>`);
@@ -67,7 +68,7 @@
           const go = $('#euGo'); go.disabled = true;
           for (let k = 1; k <= N; k++) { if (!go.isConnected) return; paint(k); await sleep(k < 6 ? 420 : 170); }
           if (!go.isConnected) return; const ex = st[N].map((v, i) => (v ? i : null)).filter(v => v !== null);
-          $('#euN').innerHTML = `Only <b>${ex.length}</b> terms survive up to ${x(N)}, at exponents ${ex.join(', ')}. Apart from 0, these are Euler’s pentagonal numbers.`; go.disabled = false;
+          $('#euN').innerHTML = `Only <b>${ex.length}</b> terms survive: 0 and the pentagonal numbers.`; go.disabled = false;
         };
         const nd = []; (function g(n, k, min, cur) { if (k === 0) { if (n === 0) nd.push([...cur]); return; } for (let a = min; a <= n; a++) { if (a * k + k * (k - 1) / 2 > n) break; cur.push(a); g(n - a, k - 1, a + 1, cur); cur.pop(); } })(50, 7, 1, []);
         whenSeen($('#nuC'), () => countUp($('#nuC'), nd.length, 1300), .1);
@@ -80,12 +81,12 @@
       remember: ['The sign ∼ means that the ratio tends to 1, not that the values are equal.', 'The simple formula is a little too large: about 3% at <i>n</i>&nbsp;=&nbsp;200.', 'Rademacher’s series of 1937 gives <i>p</i>(<i>n</i>) exactly.'],
       lab: 'First chart: exact <i>p</i>(<i>n</i>) as dots against the formula of 1918 as a line, on a logarithmic scale. Then add the terms of the exact series for <i>p</i>(200).',
       init(el) {
-        html(el, `<div class="split"><div><svg class="chart" id="hrC" role="img" aria-label="p(n) and the formula of 1918 on a logarithmic scale"></svg><div class="lab-range"><label for="hrN"><i>n</i> = <b id="hrNv">100</b></label><input type="range" id="hrN" min="1" max="200" value="100"></div><p class="note" id="hrR"></p></div><div><p class="note">Exact <i>p</i>(200) = <b>${fmt(PN[200])}</b></p><div class="terms" id="hrT"></div><button class="btn gold" id="hrGo" type="button">${icon('plus')}Add the next term</button><p class="note" id="hrM" aria-live="polite">No terms added yet.</p></div></div><div class="leg2"><span><i class="dot" data-s="--k:${GOLD}"></i><span>exact <i>p</i>(<i>n</i>)</span></span><span><i data-s="--k:${SKY}"></i>formula of 1918</span></div>`);
+        html(el, `<div class="split"><div><svg class="chart" id="hrC" role="img" aria-label="p(n) and the formula of 1918 on a logarithmic scale"></svg><div class="lab-range"><label for="hrN"><i>n</i> = <b id="hrNv">100</b></label><input type="range" id="hrN" min="1" max="200" value="100"></div><p class="note" id="hrR"></p></div><div><p class="note">Exact <i>p</i>(200) = <b>${fmt(PN[200])}</b></p><div class="terms" id="hrT"></div><button class="btn main" id="hrGo" type="button">${icon('plus')}Add the next term</button><p class="note" id="hrM" aria-live="polite">No terms added yet.</p></div></div><div class="leg2"><span><i class="dot" data-s="--k:${MAIN}"></i><span>exact <i>p</i>(<i>n</i>)</span></span><span><i data-s="--k:${SOFT}"></i>formula of 1918</span></div>`);
         const asy = n => Math.exp(Math.PI * Math.sqrt(2 * n / 3)) / (4 * n * Math.sqrt(3)), svg = $('#hrC'), f = frame(svg, 420, 290, [10, 8, 28, 42]), xs = n => f.x0 + (n - 1) / 199 * (f.x1 - f.x0), ys = v => f.y0 - Math.log10(v) / 13 * (f.y0 - f.y1);
         axes(svg, f, [1, 50, 100, 150, 200], [[1, '1'], [1e4, '10⁴'], [1e8, '10⁸'], [1e12, '10¹²']], xs, ys);
         let d = ''; for (let n = 1; n <= 200; n++) d += (n > 1 ? 'L' : 'M') + xs(n).toFixed(1) + ' ' + ys(asy(n)).toFixed(1);
-        const line = S('path', { d, fill: 'none', stroke: SKY, 'stroke-width': 2.4 }, svg), g = S('g', {}, svg); for (let n = 1; n <= 200; n += n < 20 ? 1 : 4) S('circle', { cx: xs(n), cy: ys(PN[n]), r: 2.4, fill: GOLD }, g);
-        const v = S('line', { y1: f.y1, y2: f.y0, stroke: '#fff', 'stroke-dasharray': '3 4', opacity: .7 }, svg), dot = S('circle', { r: 6, fill: GOLD, stroke: '#0F3D44', 'stroke-width': 2 }, svg);
+        const line = S('path', { d, fill: 'none', stroke: SOFT, 'stroke-width': 2.4 }, svg), g = S('g', {}, svg); for (let n = 1; n <= 200; n += n < 20 ? 1 : 4) S('circle', { cx: xs(n), cy: ys(PN[n]), r: 2.4, fill: MAIN }, g);
+        const v = S('line', { y1: f.y1, y2: f.y0, stroke: '#14213A', 'stroke-dasharray': '3 4', opacity: .7 }, svg), dot = S('circle', { r: 6, fill: MAIN, stroke: '#fff', 'stroke-width': 2 }, svg);
         whenSeen(svg, () => drawIn(line)); const sl = $('#hrN');
         const upd = () => { const n = +sl.value, a = asy(n), p = PN[n]; $('#hrNv').textContent = n; move(v, { x1: xs(n), x2: xs(n) }); move(dot, { cx: xs(n), cy: ys(p) }); $('#hrR').innerHTML = `<i>p</i>(${n}) = <b>${fmt(p)}</b>. The formula gives <b>${fmt(Math.round(a))}</b>, a ratio of <b>${(a / p).toFixed(4)}</b>.`; }; sl.oninput = upd; upd();
         /* Rademacher's series for p(200) */
@@ -108,9 +109,9 @@
       remember: ['“≡ 0 (mod 5)” means “divisible by 5”.', '5<i>n</i> + 4 runs through 4, 9, 14, 19: every fifth number, starting at 4.', 'The last value in MacMahon’s table is <i>p</i>(200) = 3,972,999,029,388.'],
       lab: 'Fill the table for <i>n</i>&nbsp;=&nbsp;1 to 200, then switch on one of Ramanujan’s patterns. Press any cell to read its value.',
       init(el) {
-        html(el, `<div class="row2"><button class="btn gold" id="mmGo" type="button">${icon('play')}Fill the table</button><div class="seg" id="mmSeg" role="group" aria-label="Ramanujan’s patterns"><button type="button" data-m="5" data-r="4" disabled>5<i>n</i> + 4, by 5</button><button type="button" data-m="7" data-r="5" disabled>7<i>n</i> + 5, by 7</button><button type="button" data-m="11" data-r="6" disabled>11<i>n</i> + 6, by 11</button></div></div><div class="mgrid" id="mmG">${Array.from({ length: 200 }, (_, i) => `<button type="button" class="mc" data-n="${i + 1}" tabindex="${i ? -1 : 0}">${i + 1}</button>`).join('')}</div><div class="mread"><div><p class="note" id="mmL">Press the button to fill the table.</p><p class="val" id="mmV" aria-live="polite">&nbsp;</p></div><div class="readout"><b id="mmC">0</b><span>of 200 filled</span></div></div>`);
+        html(el, `<div class="row2"><button class="btn main" id="mmGo" type="button">${icon('play')}Fill the table</button><div class="seg" id="mmSeg" role="group" aria-label="Ramanujan’s patterns"><button type="button" data-m="5" data-r="4" disabled>5<i>n</i> + 4, by 5</button><button type="button" data-m="7" data-r="5" disabled>7<i>n</i> + 5, by 7</button><button type="button" data-m="11" data-r="6" disabled>11<i>n</i> + 6, by 11</button></div></div><div class="mgrid" id="mmG">${Array.from({ length: 200 }, (_, i) => `<button type="button" class="mc" data-n="${i + 1}" tabindex="${i ? -1 : 0}">${i + 1}</button>`).join('')}</div><div class="mread"><div><p class="note" id="mmL">Press the button to fill the table.</p><p class="val" id="mmV" aria-live="polite">&nbsp;</p></div><div class="readout"><b id="mmC">0</b><span>of 200 filled</span></div></div>`);
         const g = $('#mmG'), cs = [...g.children]; let filled = 0, m = 0, sel = 0;
-        const tint = n => { const t = String(PN[n]).length / 13; return `rgb(${Math.round(191 + 49 * t)} ${Math.round(220 - 30 * t)} ${Math.round(214 - 170 * t)})`; };
+        const tint = n => { const t = String(PN[n]).length / 13; return `rgb(${Math.round(232 - 92 * t)} ${Math.round(238 - 68 * t)} ${Math.round(247 - 33 * t)})`; };
         const read = n => { sel = n; cs.forEach(c => { const on = +c.dataset.n === n; c.classList.toggle('sel', on); c.tabIndex = on ? 0 : -1; }); if (n > filled) { $('#mmL').textContent = `n = ${n}`; $('#mmV').textContent = 'not filled yet'; return; } $('#mmL').innerHTML = `<i>p</i>(${n})` + (m ? `, remainder when divided by ${m}: <b>${PN[n] % m}</b>` : ''); $('#mmV').textContent = fmt(PN[n]); };
         cs.forEach(c => { c.onclick = () => read(+c.dataset.n); });
         g.addEventListener('keydown', e => { const per = getComputedStyle(g).gridTemplateColumns.split(' ').length, s = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: per, ArrowUp: -per }[e.key]; if (!s) return; e.preventDefault(); const n = Math.min(200, Math.max(1, +e.target.dataset.n + s)); read(n); cs[n - 1].focus(); });
@@ -134,10 +135,10 @@
       lab: 'Coins of 1, 5, 10, 25 and 50 cents. One curve counts the plans that a full list must write out, the other counts the cells of Bellman’s table.',
       init(el) {
         const sm = small(), Wd = sm ? 400 : 640;
-        html(el, `<div class="row2 sp"><div class="lab-range"><label for="bmT"><i>T</i> = <b id="bmTv">300</b>¢</label><input type="range" id="bmT" min="5" max="500" step="5" value="300"></div><div class="readout"><b id="bmX">0</b><span id="bmXl">times fewer steps</span></div></div><svg class="chart" id="bmC" role="img" aria-label="Plans to list against table cells, on a logarithmic scale"></svg><p class="note" id="bmN"></p><div class="row2 sp"><a class="btn gold" href="#table">Open Bellman’s table${icon('arrow')}</a><span class="leg2"><span><i data-s="--k:${GOLD}"></i>plans to list</span><span><i data-s="--k:${SKY}"></i>table cells</span></span></div>`);
-        const U = [1, 5, 10, 25, 50], W = countWays(U, 500), cells = t => U.length * (t + 1), svg = $('#bmC'), f = frame(svg, Wd, 260, [12, 12, 28, 42]), xs = t => f.x0 + t / 500 * (f.x1 - f.x0), top = Math.log10(W[500]) + .3, ys = v => f.y0 - Math.log10(Math.max(1, v)) / top * (f.y0 - f.y1);
+        html(el, `<div class="row2 sp"><div class="lab-range"><label for="bmT"><i>T</i> = <b id="bmTv">300</b>¢</label><input type="range" id="bmT" min="5" max="500" step="5" value="300"></div><div class="readout"><b id="bmX">0</b><span id="bmXl">times fewer steps</span></div></div><svg class="chart" id="bmC" role="img" aria-label="Plans to list against table cells, on a logarithmic scale"></svg><p class="note" id="bmN"></p><div class="row2 sp"><a class="btn main" href="#table">Open Bellman’s table${icon('arrow')}</a><span class="leg2"><span><i data-s="--k:${MAIN}"></i>plans to list</span><span><i data-s="--k:${SOFT}"></i>table cells</span></span></div>`);
+        const U = [1, 5, 10, 25, 50], W = countWays(U, 500), cells = t => U.length * (t + 1), svg = $('#bmC'), f = frame(svg, Wd, sm ? 260 : 200, [12, 12, 28, 42]), xs = t => f.x0 + t / 500 * (f.x1 - f.x0), top = Math.log10(W[500]) + .3, ys = v => f.y0 - Math.log10(Math.max(1, v)) / top * (f.y0 - f.y1);
         axes(svg, f, [0, 100, 200, 300, 400, 500], [[1, '1'], [100, '100'], [1e4, '10⁴']], xs, ys); let a = '', b = ''; for (let t = 0; t <= 500; t += 5) { const c = t ? 'L' : 'M'; a += c + xs(t).toFixed(1) + ' ' + ys(W[t]).toFixed(1); b += c + xs(t).toFixed(1) + ' ' + ys(cells(t)).toFixed(1); }
-        const p1 = S('path', { d: a, fill: 'none', stroke: GOLD, 'stroke-width': 3 }, svg), p2 = S('path', { d: b, fill: 'none', stroke: SKY, 'stroke-width': 3 }, svg), v = S('line', { y1: f.y1, y2: f.y0, stroke: '#fff', 'stroke-dasharray': '3 4', opacity: .7 }, svg), m1 = S('circle', { r: 6, fill: GOLD, stroke: '#0F3D44', 'stroke-width': 2 }, svg), m2 = S('circle', { r: 6, fill: SKY, stroke: '#0F3D44', 'stroke-width': 2 }, svg);
+        const p1 = S('path', { d: a, fill: 'none', stroke: MAIN, 'stroke-width': 3 }, svg), p2 = S('path', { d: b, fill: 'none', stroke: SOFT, 'stroke-width': 3 }, svg), v = S('line', { y1: f.y1, y2: f.y0, stroke: '#14213A', 'stroke-dasharray': '3 4', opacity: .7 }, svg), m1 = S('circle', { r: 6, fill: MAIN, stroke: '#fff', 'stroke-width': 2 }, svg), m2 = S('circle', { r: 6, fill: SOFT, stroke: '#fff', 'stroke-width': 2 }, svg);
         whenSeen(svg, () => { drawIn(p1); drawIn(p2); }); const sl = $('#bmT');
         const upd = () => { const t = +sl.value, x = W[t] / cells(t); $('#bmTv').textContent = t; move(v, { x1: xs(t), x2: xs(t) }); move(m1, { cx: xs(t), cy: ys(W[t]) }); move(m2, { cx: xs(t), cy: ys(cells(t)) }); $('#bmX').textContent = x >= 10 ? Math.round(x) : x >= 1 ? x.toFixed(1) : 'None'; $('#bmXl').textContent = x >= 1 ? 'times fewer steps' : 'saved yet: listing is shorter'; $('#bmN').innerHTML = `To make <b>${t}¢</b> there are <b>${fmt(W[t])}</b> plans to list and <b>${fmt(cells(t))}</b> table cells to fill.`; }; sl.oninput = upd; upd();
       } },
@@ -147,15 +148,15 @@
       remember: ['[<i>x</i><sup>100</sup>] means “the coefficient of <i>x</i><sup>100</sup>”.', 'Each factor 1/(1 − <i>x<sup>d</sup></i>) means “use coin <i>d</i> any number of times”.', 'The count grows 1, 21, 121, 242, 292 as each coin joins.'],
       lab: 'Each curve shows the ways to make every amount from 0 to 100 cents after one more coin joins. The counter follows 100 cents.',
       init(el) {
-        const PC = [1, 5, 10, 25, 50], COL = ['#FAFAF5', GOLD, '#FF8A57', SKY, '#E6A5D8'], sm = small();
-        html(el, `<div class="row2 sp"><button class="btn gold" id="poGo" type="button">${icon('play')}Multiply the factors</button><div class="readout"><b id="poC">0</b><span>ways to make 100¢</span></div></div><div class="gfs" id="poF">${PC.map((d, i) => `<span data-s="--k:${COL[i]};--kt:#10292B"><math>${frac(mn(1), oneMinus(d))}</math></span>`).join('')}</div><svg class="chart" id="poS" role="img" aria-label="Ways to make each amount as coins are added"></svg><p class="note" id="poN" aria-live="polite">No coins multiplied yet.</p>`);
+        const PC = [1, 5, 10, 25, 50], COL = ['#B9CBE6', '#8FABD6', '#6388C0', '#35588F', '#14294D'], sm = small();
+        html(el, `<div class="row2 sp"><button class="btn main" id="poGo" type="button">${icon('play')}Multiply the factors</button><div class="readout"><b id="poC">0</b><span>ways to make 100¢</span></div></div><div class="gfs" id="poF">${PC.map((d, i) => `<span data-s="--k:${COL[i]};--kt:${i > 2 ? '#fff' : '#14213A'}"><math>${frac(mn(1), oneMinus(d))}</math></span>`).join('')}</div><svg class="chart" id="poS" role="img" aria-label="Ways to make each amount as coins are added"></svg><p class="note" id="poN" aria-live="polite">No coins multiplied yet.</p>`);
         const lay = []; let w = Array(101).fill(0); w[0] = 1; PC.forEach(d => { for (let t = d; t <= 100; t++) w[t] += w[t - d]; lay.push([...w]); });
-        const svg = $('#poS'), f = frame(svg, sm ? 400 : 640, 270, [12, 12, 28, 38]), xs = t => f.x0 + t / 100 * (f.x1 - f.x0), ys = v => f.y0 - v / 292 * (f.y0 - f.y1); axes(svg, f, [0, 25, 50, 75, 100], [[0, '0'], [100, '100'], [200, '200'], [292, '292']], xs, ys); const G = S('g', {}, svg);
+        const svg = $('#poS'), f = frame(svg, sm ? 400 : 640, sm ? 270 : 200, [12, 12, 28, 38]), xs = t => f.x0 + t / 100 * (f.x1 - f.x0), ys = v => f.y0 - v / 292 * (f.y0 - f.y1); axes(svg, f, [0, 25, 50, 75, 100], [[0, '0'], [100, '100'], [200, '200'], [292, '292']], xs, ys); const G = S('g', {}, svg);
         $('#poGo').onclick = async () => {
           const go = $('#poGo'); go.disabled = true; G.textContent = ''; $('#poC').dataset.v = 0; $$('#poF span').forEach(s => s.classList.remove('on'));
           for (let k = 0; k < 5; k++) {
             let d = ''; for (let t = 0; t <= 100; t++) d += (t ? 'L' : 'M') + xs(t).toFixed(1) + ' ' + ys(lay[k][t]).toFixed(1);
-            S('path', { d: d + `L${xs(100)} ${f.y0}L${xs(0)} ${f.y0}Z`, fill: COL[k], opacity: .1 }, G); drawIn(S('path', { d, fill: 'none', stroke: COL[k], 'stroke-width': 2.6 }, G)); S('circle', { cx: xs(100), cy: ys(lay[k][100]), r: 5, fill: COL[k], stroke: '#0F3D44', 'stroke-width': 1.5 }, G);
+            S('path', { d: d + `L${xs(100)} ${f.y0}L${xs(0)} ${f.y0}Z`, fill: COL[k], opacity: .06 }, G); drawIn(S('path', { d, fill: 'none', stroke: COL[k], 'stroke-width': 2.6 }, G)); S('circle', { cx: xs(100), cy: ys(lay[k][100]), r: 5, fill: COL[k], stroke: '#fff', 'stroke-width': 1.5 }, G);
             $('#poF').children[k].classList.add('on'); countUp($('#poC'), lay[k][100], 900); $('#poN').innerHTML = `With coins up to ${PC[k]}¢ there ${lay[k][100] === 1 ? 'is' : 'are'} <b>${plural(lay[k][100], 'way')}</b> to make 100¢.`; await sleep(1450); if (!go.isConnected) return;
           }
           $('#poN').innerHTML = 'There are <b>292 ways</b> to change a dollar, as Pólya wrote in 1956.'; go.disabled = false;
@@ -168,19 +169,19 @@
       lab: 'Choose a set of coins. Bars show the fewest coins possible and dots show what greedy uses. Where greedy is worse or stuck, the column is marked.',
       init(el) {
         const PRE = [[1, 3, 4], [1, 5, 10, 25], [1, 7, 10], [1, 10, 25], [4, 6, 10]], sm = small();
-        html(el, `<div class="row2"><div class="seg" id="kzP">${PRE.map((p, i) => `<button type="button" data-i="${i}">${p.join(', ')}</button>`).join('')}</div><input type="text" id="kzI" aria-label="Your own set of coins" placeholder="Yours: 1, 4, 6" maxlength="30" autocomplete="off"></div><svg class="chart" id="kzC" role="img" aria-label="Fewest coins and greedy count for each amount"></svg><p class="note" id="kzN" aria-live="polite"></p><div class="leg2"><span><i data-s="--k:${SKY}"></i>fewest coins</span><span><i class="dot" data-s="--k:#fff"></i>greedy agrees</span><span><i class="dot" data-s="--k:${CORAL}"></i>greedy uses more</span><span><b>×</b>greedy is stuck</span><span><i data-s="--k:rgba(240,190,44,.45)"></i>range to check</span></div>`);
+        html(el, `<div class="row2"><div class="seg" id="kzP">${PRE.map((p, i) => `<button type="button" data-i="${i}">${p.join(', ')}</button>`).join('')}</div><input type="text" id="kzI" aria-label="Your own set of coins" placeholder="Yours: 1, 4, 6" maxlength="30" autocomplete="off"></div><svg class="chart" id="kzC" role="img" aria-label="Fewest coins and greedy count for each amount"></svg><p class="note" id="kzN" aria-live="polite"></p><div class="leg2"><span><i data-s="--k:${SOFT}"></i>fewest coins</span><span><i class="dot ring"></i>greedy agrees</span><span><i class="dot" data-s="--k:${WRONG}"></i>greedy uses more</span><span><b>×</b>greedy is stuck</span><span><i data-s="--k:#D5E0F0"></i>range to check</span></div>`);
         $$('#kzP button').forEach(b => { b.onclick = () => { $('#kzI').value = ''; draw(PRE[+b.dataset.i]); }; });
         $('#kzI').onchange = e => { const c = [...new Set(e.target.value.split(/[^0-9]+/).map(Number).filter(x => x > 0 && x <= 40))].sort((a, b) => a - b).slice(0, 8); if (c.length) draw(c); else $('#kzN').textContent = 'Type whole numbers from 1 to 40, separated by commas.'; };
         function draw(c) {
           $$('#kzP button').forEach(b => b.setAttribute('aria-pressed', String(PRE[+b.dataset.i].join() === c.join())));
           const m = c.length, bound = m > 1 ? c[m - 1] + c[m - 2] : c[0] * 2, N = Math.max(30, bound + 5), opt = [], gr = []; for (let t = 1; t <= N; t++) { const o = minCoins(c, t), g = greedy(c, t); opt.push(o ? o.length : null); gr.push(g.stuck ? null : g.path.length); }
-          const top = Math.max(4, ...opt.filter(v => v !== null), ...gr.filter(v => v !== null)), svg = $('#kzC'), f = frame(svg, sm ? 400 : 640, 250, [18, 8, 28, 28]), bw = (f.x1 - f.x0) / N, xs = t => f.x0 + (t - .5) * bw, ys = v => f.y0 - v / top * (f.y0 - f.y1); let first = null;
-          if (c[0] === 1 && m > 1) S('rect', { x: f.x0, y: f.y1, width: (bound - 1) * bw, height: f.y0 - f.y1, fill: 'rgba(240,190,44,.17)' }, svg);
+          const top = Math.max(4, ...opt.filter(v => v !== null), ...gr.filter(v => v !== null)), svg = $('#kzC'), f = frame(svg, sm ? 400 : 640, sm ? 250 : 190, [18, 8, 28, 28]), bw = (f.x1 - f.x0) / N, xs = t => f.x0 + (t - .5) * bw, ys = v => f.y0 - v / top * (f.y0 - f.y1); let first = null;
+          if (c[0] === 1 && m > 1) S('rect', { x: f.x0, y: f.y1, width: (bound - 1) * bw, height: f.y0 - f.y1, fill: 'rgba(99,136,192,.16)' }, svg);
           axes(svg, f, [1, 10, 20, 30, 40, 50, 60, 70, 80].filter(v => v <= N), [[0, '0'], [Math.round(top / 2), String(Math.round(top / 2))], [top, String(top)]], xs, ys);
           for (let t = 1; t <= N; t++) {
-            const o = opt[t - 1], g = gr[t - 1], bad = o !== null && (g === null || g > o); if (bad && !first) first = t; if (bad) S('rect', { x: xs(t) - bw / 2, y: f.y1, width: bw, height: f.y0 - f.y1, fill: 'rgba(255,154,128,.26)' }, svg);
-            if (o !== null) { const r = S('rect', { x: xs(t) - bw * .32, y: ys(o), width: bw * .64, height: f.y0 - ys(o), rx: Math.min(2, bw * .2), fill: SKY }, svg); if (!RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 500, delay: t * 8, easing: EASE, fill: 'backwards' }); } }
-            if (g !== null && o !== null) S('circle', { cx: xs(t), cy: ys(g), r: Math.min(4.5, bw * .34), fill: g > o ? CORAL : '#fff', stroke: '#0F3D44', 'stroke-width': 1 }, svg); if (bad && g === null) S('text', { x: xs(t), y: f.y1 - 4, 'text-anchor': 'middle', class: 'hi' }, svg).textContent = '×';
+            const o = opt[t - 1], g = gr[t - 1], bad = o !== null && (g === null || g > o); if (bad && !first) first = t; if (bad) S('rect', { x: xs(t) - bw / 2, y: f.y1, width: bw, height: f.y0 - f.y1, fill: 'rgba(178,59,59,.13)' }, svg);
+            if (o !== null) { const r = S('rect', { x: xs(t) - bw * .32, y: ys(o), width: bw * .64, height: f.y0 - ys(o), rx: Math.min(2, bw * .2), fill: SOFT }, svg); if (!RM) { r.style.transformOrigin = `0 ${f.y0}px`; r.animate([{ transform: 'scaleY(0)' }, { transform: 'none' }], { duration: 500, delay: t * 8, easing: EASE, fill: 'backwards' }); } }
+            if (g !== null && o !== null) S('circle', { cx: xs(t), cy: ys(g), r: Math.min(4.5, bw * .34), fill: g > o ? WRONG : '#fff', stroke: g > o ? '#fff' : '#14213A', 'stroke-width': 1.2 }, svg); if (bad && g === null) S('text', { x: xs(t), y: f.y1 - 4, 'text-anchor': 'middle', class: 'hi' }, svg).textContent = '×';
           }
           const nt = $('#kzN');
           if (first) { const g = greedy(c, first), o = minCoins(c, first); nt.innerHTML = `First failure at <b>${first}</b>. Greedy ${g.stuck ? `takes ${shortText(g.path) || 'nothing'} and is <b>stuck</b> with ${g.left} left` : `uses <b>${shortText(g.path)}</b>, which is ${plural(g.path.length, 'coin')}`}, but <b>${shortText(o)}</b> needs only ${o.length}.` + (c[0] === 1 ? ` The range to check is below ${bound}.` : ' There is no coin 1 here, so the theorem does not apply.'); }
@@ -195,24 +196,27 @@
       lab: 'Exact <i>p</i>(<i>n</i>) for any <i>n</i> up to 2000, computed in your browser with Euler’s pentagonal recurrence. The chart counts its digits.',
       init(el) {
         const sm = small();
-        html(el, `<div class="row2 sp"><div class="lab-range"><label for="onN"><i>n</i> = <b id="onNv">1000</b></label><input type="range" id="onN" min="1" max="2000" value="1000"></div><div class="readout"><b id="onD">32</b><span>digits</span></div></div><p class="big" id="onV"></p><svg class="chart" id="onC" role="img" aria-label="Number of digits of p(n) for n up to 2000"></svg>`);
+        html(el, `<div class="row2 sp"><div class="lab-range"><label for="onN"><i>n</i> = <b id="onNv">1000</b></label><input type="range" id="onN" min="1" max="2000" value="1000"></div><div class="readout"><b id="onD">32</b><span>digits</span></div></div><p class="big-n" id="onV"></p><svg class="chart" id="onC" role="img" aria-label="Number of digits of p(n) for n up to 2000"></svg>`);
         const dg = PB.map(v => v.toString().length), svg = $('#onC'), f = frame(svg, sm ? 400 : 640, 230, [10, 14, 28, 34]), xs = n => f.x0 + n / 2000 * (f.x1 - f.x0), ys = v => f.y0 - v / dg[2000] * (f.y0 - f.y1); axes(svg, f, [0, 500, 1000, 1500, 2000], [[0, '0'], [20, '20'], [dg[2000], String(dg[2000])]], xs, ys);
-        let d = ''; for (let n = 1; n <= 2000; n += 5) d += (n > 1 ? 'L' : 'M') + xs(n).toFixed(1) + ' ' + ys(dg[n]).toFixed(1); const p = S('path', { d, fill: 'none', stroke: LEAF, 'stroke-width': 3 }, svg), k = S('circle', { r: 7, fill: GOLD, stroke: '#0F3D44', 'stroke-width': 2 }, svg); whenSeen(svg, () => drawIn(p));
+        let d = ''; for (let n = 1; n <= 2000; n += 5) d += (n > 1 ? 'L' : 'M') + xs(n).toFixed(1) + ' ' + ys(dg[n]).toFixed(1); const p = S('path', { d, fill: 'none', stroke: MAIN, 'stroke-width': 3 }, svg), k = S('circle', { r: 7, fill: MAIN, stroke: '#fff', 'stroke-width': 2 }, svg); whenSeen(svg, () => drawIn(p));
         const sl = $('#onN'), v = $('#onV'); let raf = 0;
         const upd = () => { const n = +sl.value, s = PB[n].toLocaleString('en-US'); $('#onNv').textContent = n; $('#onD').textContent = dg[n]; move(k, { cx: xs(n), cy: ys(dg[n]) }); cancelAnimationFrame(raf); if (RM) { v.textContent = `p(${n}) = ${s}`; return; } let i = 0; (function f() { i += 3; v.textContent = `p(${n}) = ` + s.replace(/\d/g, (c, j) => (j < i ? c : '0123456789'[Math.random() * 10 | 0])); if (i < s.length) raf = requestAnimationFrame(f); })(); }; sl.oninput = upd; upd();
       } }
   ];
 
   const bar = $('#moments'), ex = $('#exhibit');
-  MINDS.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.id = 'tab-' + m.id; b.dataset.id = m.id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'exhibit'); b.innerHTML = `<b>${m.yr}</b>${m.name}`; b.onclick = () => openMind(m.id); bar.append(b); });
-  bar.addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const i = (MINDS.findIndex(m => m.id === e.target.dataset.id) + s + MINDS.length) % MINDS.length; openMind(MINDS[i].id); bar.children[i].focus(); });
-  function openMind(id, go) {
-    const m = MINDS.find(x => x.id === id);
-    $$('button', bar).forEach(b => { const on = b.dataset.id === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' }); });
-    ex.setAttribute('aria-labelledby', 'tab-' + id);
-    html(ex, `<div class="exhibit"><article class="plate"><div class="who">${m.who.map(w => `<button type="button" data-w="${w}" aria-label="Biography of ${CQ.PEOPLE[w].name}">${CQ.pic(w)}<span>${CQ.PEOPLE[w].name}</span></button>`).join('')}</div><h3>${m.idea}</h3><p>${m.plain}</p><div class="formal f-${m.id}">${m.formal}</div><ul class="remember">${m.remember.map(r => `<li>${r}</li>`).join('')}</ul></article><div class="lab"><div><h4>Try it</h4><p class="hint">${m.lab}</p></div><div class="lab-body" id="labBody"></div></div></div>`);
-    $$('.who button', ex).forEach(b => { b.onclick = () => CQ.openBio(b.dataset.w, b); }); m.init($('#labBody'));
-    if (go) { bar.scrollIntoView({ block: 'start' }); ex.focus({ preventScroll: true }); }
+  MINDS.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.id = 'tab-' + m.id; b.dataset.id = m.id; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'exhibit'); b.innerHTML = `<b>${m.yr}</b>${m.name}`; b.onclick = () => go(m.id); bar.append(b); });
+  bar.addEventListener('keydown', e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const i = (MINDS.findIndex(m => m.id === e.target.dataset.id) + s + MINDS.length) % MINDS.length; go(MINDS[i].id); bar.children[i].focus(); });
+  let open = '';
+  function openMind(id) {
+    const m = MINDS.find(x => x.id === id) || MINDS[0]; if (m.id === open) return; open = m.id;
+    $$('button', bar).forEach(b => { const on = b.dataset.id === open; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.scrollTo({ left: b.offsetLeft - bar.clientWidth / 2 + b.clientWidth / 2, behavior: RM ? 'auto' : 'smooth' }); });
+    ex.setAttribute('aria-labelledby', 'tab-' + open);
+    html(ex, `<div class="exhibit"><article class="plate"><div class="who">${m.who.map(w => `<a href="#minds/${w}" aria-label="Biography of ${CQ.PEOPLE[w].name}">${CQ.pic(w, 'face')}</a>`).join('')}<h2>${m.idea}</h2></div><p>${m.plain}</p><div class="formal f-${m.id}">${m.formal}</div><ul class="remember">${m.remember.map(r => `<li>${r}</li>`).join('')}</ul></article><div class="lab"><p class="hint"><b>Try it.</b> ${m.lab}</p><div class="lab-body" id="labBody"></div></div></div>`);
+    m.init($('#labBody'));
   }
-  CQ.openMind = openMind; CQ.initMinds = () => openMind('leibniz'); CQ.MINDS = MINDS;
+  /* the address follows the open discovery, so it can be shared and the back button works */
+  const go = id => { location.hash = '#ideas/' + id; };
+  CQ.shown.ideas = item => openMind(item || open || 'leibniz');
+  CQ.MINDS = MINDS;
 })();

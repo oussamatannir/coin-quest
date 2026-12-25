@@ -4,13 +4,15 @@ A website you play to learn the theory of partitions. The machine owes you 40 ce
 
 Every coin is a rod as long as its value, so an amount is a length to fill exactly. The same picture then carries the mathematics, from Leibniz in 1674 to Bruinier and Ono in 2011.
 
-![A dollar paid with two 50-cent rods, and a wall of the ways to change a dollar](docs/play.jpg)
+![The opening screen: choose one of nine mathematicians as your guide](docs/start.jpg)
 
-| Four rivals race you | Working models of eight moments in history |
+| A level, solved with the fewest coins | Eight discoveries you can try |
 | --- | --- |
-| ![Four strategies on the same level, with a race report](docs/rivals.jpg) | ![Euler's product cancelling down to a few terms](docs/models.jpg) |
+| ![Forty cents paid with three coins drawn as rods](docs/play.jpg) | ![Euler's product cancelling down to a few terms](docs/models.jpg) |
 
 ## What is in it
+
+The site is eleven short sections with a Next button, starting with the choice of a mathematician who then plays beside you.
 
 - **Eight levels** on coins, boxes, stamps, servers, tables and tablets, with stars, hints, a choice of nine guides and a wall that collects every way you find.
 - **Four rivals**: a greedy cashier, a random rookie, a penny counter and a dynamic programming planner, with a written report of each race.
@@ -43,9 +45,10 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no requests
 | `site/js/game.js` | Levels, hints, stars, the wall and the rivals |
 | `site/js/minds.js` | The eight historical models |
 | `site/js/table.js`, `turn.js`, `purse.js`, `own.js` | Bellman's table, the proof, the perfect purse, your own puzzle |
-| `site/js/people.js`, `data.js` | Biographies, levels and guides |
+| `site/js/people.js`, `apps.js`, `data.js` | Biographies, real-life uses, levels and guides |
+| `site/js/main.js` | Moving between the sections |
 | `vercel.json` | Security headers for the live site |
-| `tools/` | Scripts that engraved the portraits and drew the icons and share picture |
+| `tools/` | Scripts that crop the portraits and draw the icons and share picture |
 
 Numbers are computed in the browser. Large partition numbers use `BigInt`, so p(1000) is exact.
 
@@ -74,6 +77,6 @@ No accounts, cookies, analytics or server code. Progress stays in the visitor's 
 
 Created by [Oussama Tannir](https://github.com/oussamatannir). It grew out of a team paper for MATH 456, Topics in Mathematics, at Beirut Arab University, taught by Dr. Mohamad N. Nasser, whose name and photograph appear with his permission.
 
-The references are listed at the foot of the site. The portraits are redrawn from Wikimedia Commons: public domain, except George Pólya by Thane Plambeck, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The fonts are Besley and Libre Franklin, under the [SIL Open Font License](site/fonts/OFL.txt).
+The references are listed in the last section of the site. The portraits come from Wikimedia Commons, cropped and toned: public domain, except George Pólya by Thane Plambeck, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The fonts are Besley and Libre Franklin, under the [SIL Open Font License](site/fonts/OFL.txt).
 
 There is no open-source licence yet. You are welcome to read the code, but please ask before reusing it.

@@ -37,11 +37,12 @@
   function pick(t) {
     n = t; purse = []; $$('.pn').forEach(e => { e.textContent = n; }); $$('#pSeg button').forEach(b => b.setAttribute('aria-pressed', String(+b.textContent === n)));
     const box = $('#pCoins'); box.textContent = ''; box.style.flexWrap = 'wrap';
-    for (let d = 1; d <= (n + 1) / 2; d++) { const b = rod(L, d, 60, 'button'); b.type = 'button'; b.style.width = 40 + d * 9 + 'px'; b.setAttribute('aria-label', `Add coin ${d}`); b.onclick = () => { if (sum(purse) + d > n) { draw(-1, `That coin would take the total above ${n}.`); return; } purse.push(d); purse.sort((a, b) => b - a); draw(purse.lastIndexOf(d)); }; box.append(b); }
+    for (let d = 1; d <= (n + 1) / 2; d++) { const b = rod(L, d, 60, 'button'); b.type = 'button'; b.style.width = 38 + d * 7 + 'px'; b.setAttribute('aria-label', `Add coin ${d}`); b.onclick = () => { if (sum(purse) + d > n) { draw(-1, `That coin would take the total above ${n}.`); return; } purse.push(d); purse.sort((a, b) => b - a); draw(purse.lastIndexOf(d)); }; box.append(b); }
     draw();
   }
   TOTALS.forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', `Total ${t}`); b.onclick = () => pick(t); $('#pSeg').append(b); });
   $('#pClear').onclick = () => { purse = []; draw(); };
   CQ.purseReset = () => { TOTALS.forEach(t => found[t].clear()); purse = []; draw(); };
   pick(7);
+  CQ.shown.purse = () => draw();
 })();

@@ -64,19 +64,18 @@
   };
 
 
-  /* one colour per value everywhere on the site, following the classic number-rod code for 1 to 10 */
-  const COL = { 1: ['#FAFAF5', 0], 2: ['#CB3A2E', 1], 3: ['#93C24A', 0], 4: ['#8A5BB0', 1], 5: ['#F0BE2C', 0], 6: ['#23754A', 1], 7: ['#1A7584', 1], 8: ['#8A5A38', 1], 9: ['#3674B9', 1], 10: ['#C94913', 1], 20: ['#E08FB0', 0], 25: ['#2A5DB0', 1], 50: ['#6A2A5C', 1] };
-  const color = d => (COL[d] || COL[((d - 1) % 9) + 2])[0];
-  const onDark = d => (COL[d] || COL[((d - 1) % 9) + 2])[1];
-  /* a visitor's own puzzle colours its coins by rank, so any set stays distinct */
-  const RANK = [1, 5, 10, 25, 6];
-  const tone = (L, d) => (L.own ? RANK[L.coins.indexOf(d)] : d);
+  /* one hue, nine shades. In a puzzle a longer rod is always a darker one */
+  const RAMP = ['#D5E0F0', '#B9CBE6', '#9BB4DA', '#7E9DCD', '#6388C0', '#41679F', '#2F5186', '#213F6E', '#14294D'];
+  const color = k => RAMP[k], onDark = k => k > 4;
+  const shade = d => (d < 10 ? d - 1 : { 10: 5, 20: 6, 25: 7, 50: 8 }[d] || d % 6 + 2);
+  const SPREAD = { 1: [5], 2: [2, 6], 3: [1, 4, 7], 4: [0, 3, 5, 7], 5: [0, 2, 4, 6, 8] };
+  const tone = (L, d) => { const s = L.coins && SPREAD[L.coins.length]; return s ? s[L.coins.indexOf(d)] : shade(d); };
 
   /* one rod. w is the width in pixels it will have, used to decide whether a number fits */
   function rod(L, d, w, tag = 'div') {
     const e = document.createElement(tag), k = tone(L, d), num = document.createElement('b');
     e.className = 'rod' + (onDark(k) ? '' : ' lt') + (w < (d > 9 ? 25 : 15) ? ' nr' : w < 58 ? ' sm' : '');
-    e.style.setProperty('--c', color(k)); e.style.setProperty('--t', onDark(k) ? '#fff' : '#10292B');
+    e.style.setProperty('--c', color(k)); e.style.setProperty('--t', onDark(k) ? '#fff' : '#14213A');
     num.textContent = d; e.append(num);
     if (L.kind === 'server') { const l = document.createElement('span'); l.className = 'leds'; for (let i = 0; i < d; i++) l.append(document.createElement('i')); e.append(l); }
     if (L.kind === 'table') for (const side of ['u', 'd']) { const s = document.createElement('span'); s.className = 'seats ' + side; for (let i = 0; i < d / 2; i++) s.append(document.createElement('i')); e.append(s); }
@@ -86,5 +85,16 @@
   /* short form: 2 × 10 + 4 × 5 */
   function shortText(w) { const n = new Map(); w.forEach(d => n.set(d, (n.get(d) || 0) + 1)); return [...n].map(([d, k]) => (k > 1 ? `${k} × ${d}` : `${d}`)).join(' + '); }
 
-  Object.assign(CQ, { $, $$, RM, EASE, html, add, icon, fmt, sleep, plural, S, drawIn, countUp, whenSeen, toast, store, color, onDark, tone, rod, waysText, shortText });
+  /* tabs: the buttons in [role=tablist] show and hide the panes they control */
+  function tab(b) {
+    $$('[role=tab]', b.parentElement).forEach(t => { const on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('#' + t.getAttribute('aria-controls')).hidden = !on; });
+    b.dispatchEvent(new Event('tab'));
+  }
+  $$('[data-tabs]').forEach(box => {
+    const list = $$('.tabs [role=tab]', box); list.forEach((b, i) => { b.onclick = () => tab(b); b.onkeydown = e => { const s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!s) return; e.preventDefault(); const n = list[(i + s + list.length) % list.length]; tab(n); n.focus(); }; });
+  });
+  /* what a section has to redraw when it comes into view, because only then its width is known */
+  const shown = {};
+
+  Object.assign(CQ, { tab, shown, shade, $, $$, RM, EASE, html, add, icon, fmt, sleep, plural, S, drawIn, countUp, whenSeen, toast, store, color, onDark, tone, rod, waysText, shortText });
 })();

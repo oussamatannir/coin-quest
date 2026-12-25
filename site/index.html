@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coin Quest: the theory of partitions, played with coins</title>
-<meta name="description" content="Fill the tray exactly. A playable introduction to the theory of partitions, from Leibniz in 1674 to Bruinier and Ono in 2011. Created by Oussama Tannir for MATH 456 at Beirut Arab University.">
+<meta name="description" content="A playable introduction to the theory of partitions, from Leibniz in 1674 to Bruinier and Ono in 2011. Created by Oussama Tannir for MATH 456 at Beirut Arab University.">
 <meta name="author" content="Oussama Tannir">
-<meta name="theme-color" content="#BFDCD6">
+<meta name="theme-color" content="#14294D">
 <link rel="canonical" href="https://coin-quest-math.vercel.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Coin Quest">
@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://coin-quest-math.vercel.app/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Coin Quest. Coloured number rods stacked to show every way to make 40 cents.">
+<meta property="og:image:alt" content="Coin Quest. Every way to make 40 cents, drawn as rows of number rods.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon-32.png" sizes="32x32" type="image/png">
@@ -60,201 +60,195 @@
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 6H5v13h13v-3M13 5h6v6M19 5l-9 9"/></symbol>
 </svg>
 
-<a class="skip" href="#play">Skip to the game</a>
+<a class="skip" href="#main">Skip to the content</a>
 
 <header class="bar" id="top">
-  <a class="brand" href="#top">Coin Quest</a>
-  <p class="by">Created by <b>Oussama Tannir</b></p>
+  <p class="brand"><a href="#start">Coin Quest</a></p>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg>Menu</button>
   <nav id="menu" aria-label="Sections">
-    <a href="#play" data-s="play">Play</a>
-    <a href="#rivals" data-s="rivals">Rivals</a>
-    <a href="#life" data-s="life">Real life</a>
-    <a href="#purse" data-s="purse">Perfect purse</a>
-    <a href="#table" data-s="table">Bellman’s table</a>
-    <a href="#turn" data-s="turn">A proof</a>
-    <a href="#minds" data-s="minds">Mathematicians</a>
-    <a href="#nasser" data-s="nasser">Dr. Nasser</a>
+    <ul>
+      <li><a href="#start">Choose</a></li>
+      <li><a href="#play">Play</a></li>
+      <li><a href="#rivals">Rivals</a></li>
+      <li class="gap" role="presentation"></li>
+      <li><a href="#life">Real life</a></li>
+      <li><a href="#purse">Perfect purse</a></li>
+      <li><a href="#table">Bellman’s table</a></li>
+      <li><a href="#turn">A proof</a></li>
+      <li class="gap" role="presentation"></li>
+      <li><a href="#minds">Mathematicians</a></li>
+      <li><a href="#ideas">Discoveries</a></li>
+      <li><a href="#nasser">Dr. Nasser</a></li>
+      <li class="gap" role="presentation"></li>
+      <li><a href="#credits">Credits</a></li>
+    </ul>
   </nav>
+  <p class="by">Created by<b>Oussama Tannir</b></p>
 </header>
 
-<main>
-<!-- ============ PLAY ============ -->
-<section class="play pad" id="play" aria-labelledby="goal">
+<div class="page">
+<main id="main" tabindex="-1">
+
+<section id="start" data-name="Choose" aria-labelledby="h-start">
+  <header class="head"><h1 id="h-start" tabindex="-1">Choose your mathematician</h1><p>Coin Quest is a game about the theory of partitions. Your mathematician plays beside you, gives hints and comments on every race.</p></header>
+  <div class="choose">
+    <div class="tiles" id="tiles" role="group" aria-label="Mathematicians"></div>
+    <div class="chosen">
+      <img id="cBig" src="img/people/nasser-face.webp" width="320" height="320" alt="">
+      <blockquote id="cQuote"></blockquote>
+      <p class="c-name"><b id="cName"></b><span id="cYears"></span></p>
+      <p class="c-act"><a class="btn main" id="cGo" href="#play">Play</a><a class="btn" id="cBio" href="#nasser">Read the profile</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="play" data-name="Play" aria-labelledby="goal" hidden>
   <ol class="levels" id="levels" aria-label="Levels"></ol>
   <div class="own" id="own" hidden>
-    <h2>Make your own puzzle</h2>
-    <p>Choose two to five coins and a target. The link opens the same puzzle for anyone you send it to.</p>
     <form id="ownForm" novalidate>
-      <label>Coins, from 1 to 50<input id="ownCoins" type="text" inputmode="text" autocomplete="off" maxlength="24" value="1, 5, 10, 25" aria-describedby="ownInfo"></label>
-      <label>Target, from 2 to 100<input id="ownT" type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="30" aria-describedby="ownInfo"></label>
-      <button class="btn dark" type="submit" id="ownPlay"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play it</button>
+      <label>Your coins, two to five of them, from 1 to 50<input id="ownCoins" type="text" inputmode="text" autocomplete="off" maxlength="24" value="1, 5, 10, 25" aria-describedby="ownInfo"></label>
+      <label>Target, 2 to 100<input id="ownT" type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="30" aria-describedby="ownInfo"></label>
+      <button class="btn main" type="submit" id="ownPlay">Play it</button>
       <button class="btn" type="button" id="ownCopy"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg>Copy link</button>
     </form>
     <p class="own-info" id="ownInfo" aria-live="polite"></p>
     <input class="own-link" id="ownLink" type="text" readonly hidden aria-label="Puzzle link">
   </div>
-
-  <div class="lead">
-    <h1 id="goal">Make 40 cents</h1>
-    <div class="lead-side">
+  <div class="game">
+    <div class="board">
+      <h1 id="goal" tabindex="-1">Make 40 cents</h1>
       <p id="story">You paid too much. The machine owes you 40 cents in US coins.</p>
       <dl class="stats"><div><dt>Target</dt><dd id="sTarget">40¢</dd></div><div><dt>Position</dt><dd id="sPos">0</dd></div><div><dt id="sName">Coins used</dt><dd id="sJumps">0</dd></div></dl>
-    </div>
-  </div>
-
-  <div class="stage" id="stage">
-    <div class="track" id="track" aria-hidden="true"><div class="arcs"></div><svg class="flag" viewBox="0 0 40 72"><path class="pole" d="M38 2v70"/><path class="cloth" d="M37 4H8l6 9-6 9h29z"/></svg><div class="runner"><img src="img/people/nasser-face.webp" width="48" height="48" alt=""></div><div class="bubble"></div></div>
-    <div class="tray" id="tray" role="img" aria-label="0 of 40 filled"></div>
-    <div class="prop" id="prop" aria-hidden="true"></div>
-    <div class="rule" id="rule" aria-hidden="true"></div>
-  </div>
-
-  <div class="pick">
-    <div class="coins" id="coins" role="group" aria-label="Coins"></div>
-    <div class="act">
-      <button class="btn" id="undo" type="button"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Take one back</button>
-      <button class="btn" id="restart" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Start over</button>
-    </div>
-  </div>
-  <p class="keys">On a keyboard, <kbd>1</kbd> to <kbd id="kMax">4</kbd> add a coin and <kbd>Backspace</kbd> takes one back.</p>
-
-  <div class="below">
-    <div class="status">
+      <div class="stage" id="stage">
+        <div class="track" id="track" aria-hidden="true"><div class="arcs"></div><svg class="flag" viewBox="0 0 40 72"><path class="pole" d="M38 2v70"/><path class="cloth" d="M37 4H8l6 9-6 9h29z"/></svg><div class="runner"><img src="img/people/nasser-face.webp" width="48" height="48" alt=""></div><div class="bubble"></div></div>
+        <div class="tray" id="tray" role="img" aria-label="0 of 40 filled"></div>
+        <div class="prop" id="prop" aria-hidden="true"></div>
+        <div class="rule" id="rule" aria-hidden="true"></div>
+      </div>
+      <div class="pick">
+        <div class="coins" id="coins" role="group" aria-label="Coins"></div>
+        <div class="act">
+          <button class="btn" id="undo" type="button"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+          <button class="btn" id="restart" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Start over</button>
+        </div>
+      </div>
       <p class="state" id="state" aria-live="polite"></p>
       <div class="result" id="result" hidden>
         <div class="stars" id="stars"></div>
-        <div class="gf" id="gf"></div>
-        <div class="result-go">
-          <button class="btn dark" id="next" type="button">Next level<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
-          <a class="btn" href="#rivals" id="toRivals">See how the rivals do</a>
-        </div>
+        <button class="btn main" id="next" type="button">Next level<svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+        <a class="btn" href="#rivals" id="toRivals">See how the rivals do</a>
       </div>
     </div>
-    <div class="guide">
-      <img id="gFace" src="img/people/nasser-face.webp" width="88" height="88" alt="">
-      <div>
-        <p class="g-name" id="gName">Dr. Nasser is your guide</p>
+    <aside class="side" data-tabs aria-label="Guide and ways found">
+      <div class="tabs" role="tablist" aria-label="Guide and ways found">
+        <button type="button" role="tab" id="tabGuide" aria-controls="paneGuide" aria-selected="true">Guide</button>
+        <button type="button" role="tab" id="tabWays" aria-controls="paneWays" aria-selected="false" tabindex="-1">Ways <span id="waysCount">0/31</span></button>
+      </div>
+      <div class="pane guide" id="paneGuide" role="tabpanel" aria-labelledby="tabGuide">
+        <div class="g-top"><img id="gFace" src="img/people/nasser-face.webp" width="72" height="72" alt=""><p><b id="gName">Dr. Nasser</b><a href="#start">Change guide</a></p></div>
         <p class="g-say" id="gSay" aria-live="polite">Pick a coin to make your first jump.</p>
-        <div class="g-act">
-          <button class="btn" id="hint" type="button"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg>Ask for a hint</button>
-          <button class="btn" id="gChange" type="button" aria-expanded="false" aria-controls="gPick"><svg class="i" aria-hidden="true"><use href="#i-people"/></svg>Change guide</button>
-        </div>
+        <button class="btn" id="hint" type="button"><svg class="i" aria-hidden="true"><use href="#i-hint"/></svg>Ask for a hint</button>
+        <div class="gf" id="gf" hidden></div>
+        <p class="keys" id="keys">Keyboard: <kbd>1</kbd> to <kbd id="kMax">4</kbd> add a coin, <kbd>Backspace</kbd> takes one back.</p>
       </div>
-      <div class="g-pick" id="gPick" role="group" aria-label="Choose your guide" hidden></div>
-    </div>
+      <div class="pane ways" id="paneWays" role="tabpanel" aria-labelledby="tabWays" hidden>
+        <div class="wall-head"><h2 id="wallTitle">0 of 31 ways found</h2><button class="textlink" id="showAll" type="button">Show every way</button></div>
+        <p class="wall-read" id="wallRead"></p>
+        <div class="wall-box"><canvas id="wall" role="img" aria-label="Wall of ways"></canvas></div>
+        <details class="wall-list" id="wallList"><summary>Read as a list</summary><ol id="wallOl"></ol></details>
+        <div class="save"><p id="saveNote">Saved only in this browser.</p><div id="saveAct"><button class="textlink" id="clearBtn" type="button">Clear progress</button></div></div>
+      </div>
+    </aside>
   </div>
-
-  <div class="wall-head">
-    <h2 id="wallTitle">0 of 31 ways found</h2>
-    <button class="textlink" id="showAll" type="button">Show every way</button>
-  </div>
-  <p class="wall-read" id="wallRead">Each way you find takes its place in the wall. Order does not matter: 25 + 10 + 5 and 5 + 10 + 25 are one way.</p>
-  <canvas id="wall" role="img" aria-label="Wall of ways"></canvas>
-  <details class="wall-list" id="wallList"><summary>Read the wall as a list</summary><ol id="wallOl"></ol></details>
-  <div class="save"><p id="saveNote">Progress is saved only in this browser. Nothing is sent anywhere.</p><div id="saveAct"><button class="textlink" id="clearBtn" type="button">Clear progress</button></div></div>
 </section>
 
-<!-- ============ RIVALS ============ -->
-<section class="rivals pad" id="rivals" aria-labelledby="rivH">
-  <div class="head"><h2 id="rivH">Four rivals, four habits</h2><p>They play the level you are on, <b id="rivLevel">the vending machine</b>. The rookie picks at random, so every race can end differently.</p></div>
+<section id="rivals" data-name="Rivals" aria-labelledby="h-rivals" hidden>
+  <header class="head"><h1 id="h-rivals" tabindex="-1">Four rivals, four habits</h1><p>They play the level you are on, <b id="rivLevel">the vending machine</b>. The rookie picks at random, so every race can end differently.</p><button class="btn main" id="race" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Race the rivals</span></button></header>
   <div class="lanes" id="lanes"></div>
-  <div class="race-go"><button class="btn gold" id="race" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Race the rivals</span></button></div>
   <div class="report" id="report" hidden>
-    <div class="podium-box"><h3 id="podTitle">The podium</h3><div class="podium" id="podium"></div></div>
-    <div class="race-text"><h3>Race report</h3><ul class="rows" id="rows"></ul><div class="comment"><img id="cFace" src="img/people/nasser-face.webp" width="56" height="56" alt=""><p id="comment" aria-live="polite"></p></div></div>
+    <div><h2 id="podTitle">The podium</h2><div class="podium" id="podium"></div></div>
+    <div><h2>Race report</h2><ul class="rows" id="rows"></ul></div>
+    <div class="comment"><img id="cFace" src="img/people/nasser-face.webp" width="56" height="56" alt=""><p id="comment" aria-live="polite"></p></div>
   </div>
 </section>
 
-<!-- ============ QUOTE ============ -->
-<section class="quote pad" id="quote" aria-label="A line from the classroom">
-  <canvas id="loom" aria-hidden="true"></canvas>
-  <figure>
-    <blockquote id="qtext"><span>“You</span> <span>are</span> <span>scientists,</span> <span class="u">figure</span> <span class="u">it</span> <span class="u">out!”</span></blockquote>
-    <figcaption><img src="img/people/nasser-face.webp" width="72" height="72" alt="" loading="lazy"><p><a href="#nasser">Dr. Mohamad N. Nasser</a><br>MATH 456, Beirut Arab University</p></figcaption>
-  </figure>
-  <p class="qnote">So this site begins with no lecture. You play, you guess, you check. Ask for a hint in the game and you will hear the same sentence before any help arrives.</p>
+<section id="life" data-name="Real life" aria-labelledby="h-life" hidden>
+  <header class="head"><h1 id="h-life" tabindex="-1">The same mathematics, different coins</h1><p>Making change is a <b>restricted partition</b>: write a target <i>T</i> as a sum of allowed sizes and ignore the order. Replace the coins with boxes, stamps, servers or tables, and the counting stays the same.</p></header>
+  <div class="split-view">
+    <nav aria-label="Eight settings"><ul class="index" id="lifeList"></ul></nav>
+    <article class="detail life-detail" id="lifeOne" aria-live="polite"></article>
+  </div>
 </section>
 
-<!-- ============ REAL LIFE ============ -->
-<section class="life pad" id="life" aria-labelledby="lifeH">
-  <div class="head"><h2 id="lifeH">The same mathematics, different coins</h2><p>Making change is a <b>restricted partition</b>: write a target <i>T</i> as a sum of allowed sizes and ignore the order. Replace the coins with boxes, stamps, servers or tables, and the counting stays the same.</p></div>
-  <div class="ledger" id="ledger"></div>
-</section>
-
-<!-- ============ PURSE ============ -->
-<section class="purse pad" id="purse" aria-labelledby="purseH">
-  <div class="head"><h2 id="purseH">The perfect purse</h2><p>Choose coins that total <b class="pn">7</b>, so that every amount from 1 to <b class="pn">7</b> can be paid in exactly one way. Identical coins count as the same coin.</p></div>
+<section id="purse" data-name="Perfect purse" aria-labelledby="h-purse" hidden>
+  <header class="head"><h1 id="h-purse" tabindex="-1">The perfect purse</h1><p>Choose coins that total <b class="pn">7</b>, so that every amount from 1 to <b class="pn">7</b> can be paid in exactly one way. Identical coins count as the same coin.</p></header>
   <div class="purse-body">
     <div>
-      <div class="seg" id="pSeg" role="group" aria-label="Total of the purse"></div>
-      <div class="tray small" id="pTray" role="group" aria-label="Coins in the purse"></div>
+      <div class="p-top"><span>Total of the purse</span><div class="seg" id="pSeg" role="group" aria-label="Total of the purse"></div></div>
+      <div class="tray" id="pTray" role="group" aria-label="Coins in the purse"></div>
       <div class="cells" id="pCells"></div>
       <div class="pick"><div class="coins" id="pCoins" role="group" aria-label="Coins to add"></div><div class="act"><button class="btn" id="pClear" type="button"><svg class="i" aria-hidden="true"><use href="#i-reset"/></svg>Empty the purse</button></div></div>
+      <p class="state" id="pState" aria-live="polite"></p>
     </div>
     <div class="purse-side">
-      <p class="state" id="pState" aria-live="polite"></p>
-      <h3 id="pFound">0 of 4 perfect purses found</h3>
+      <h2 id="pFound">0 of 4 perfect purses found</h2>
       <div class="p-wall" id="pWall"></div>
       <p class="p-note" id="pNote"></p>
     </div>
   </div>
 </section>
 
-<!-- ============ TABLE ============ -->
-<section class="dp pad" id="table" aria-labelledby="dpH">
-  <div class="head"><h2 id="dpH">Bellman’s table</h2><p>Richard Bellman developed dynamic programming at RAND in the early 1950s. Each cell counts the ways to make amount <i>t</i> with the coins so far, and it needs only two cells that are already filled.</p></div>
+<section id="table" data-name="Bellman’s table" aria-labelledby="h-table" hidden class="dp">
+  <header class="head"><h1 id="h-table" tabindex="-1">Bellman’s table</h1><p>Richard Bellman developed dynamic programming at RAND in the early 1950s. Each cell counts the ways to make amount <i>t</i> with the coins so far, and it needs only two cells that are already filled.</p></header>
   <div class="dp-ctl">
     <label>Coins<input id="dpCoins" type="text" value="1, 2, 5" autocomplete="off" maxlength="40"></label>
     <label>Target, 1 to 30<input id="dpT" type="number" min="1" max="30" value="10"></label>
     <label class="spd">Speed<input id="dpSpeed" type="range" min="40" max="900" value="420"></label>
-    <div class="dp-btn"><button class="btn dark" id="dpGo" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Fill the table</span></button><button class="btn" id="dpStep" type="button"><svg class="i" aria-hidden="true"><use href="#i-step"/></svg>One step</button></div>
+    <div class="dp-btn"><button class="btn main" id="dpGo" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Fill the table</span></button><button class="btn" id="dpStep" type="button"><svg class="i" aria-hidden="true"><use href="#i-step"/></svg>One step</button></div>
   </div>
-  <div class="dp-say"><img id="dFace" src="img/people/nasser-face.webp" width="56" height="56" alt=""><p id="dpSay">Press <b>Fill the table</b> to run it, or <b>One step</b> to go one cell at a time.</p></div>
+  <div class="dp-say"><img id="dFace" src="img/people/nasser-face.webp" width="48" height="48" alt=""><p id="dpSay">Press <b>Fill the table</b> to run it, or <b>One step</b> to go one cell at a time.</p></div>
   <div class="dp-wrap" id="dpWrap" tabindex="0" role="region" aria-label="Bellman’s table, scrollable"><div class="dp-in"><table id="dpTable"></table><i class="dp-rod" id="dpRod"></i></div></div>
   <div class="dp-foot">
     <math display="block" class="recur"><mi>C</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo>,</mo><mi>t</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>=</mo><mi>C</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo stretchy="false" lspace="0" rspace="0">)</mo><mo>+</mo><mi>C</mi><mo stretchy="false" lspace="0" rspace="0">(</mo><mi>i</mi><mo>,</mo><mi>t</mi><mo>−</mo><msub><mi>d</mi><mi>i</mi></msub><mo stretchy="false" lspace="0" rspace="0">)</mo></math>
-    <ul class="legend"><li><i class="k-cur"></i>current cell</li><li><i class="k-up"></i>above: skip this coin</li><li><i class="k-left"></i><span>left by <i>d</i>: use this coin</span></li><li><i class="k-rod"></i><span>a rod of length <i>d</i> joins them</span></li><li><i class="k-ans"></i>the answer</li></ul>
+    <ul class="legend"><li><i class="k-cur"></i>current cell</li><li><i class="k-up"></i>above: skip this coin</li><li><i class="k-left"></i><span>left by <i>d</i>: use this coin</span></li><li><i class="k-ans"></i>the answer</li></ul>
   </div>
 </section>
 
-<!-- ============ PROOF ============ -->
-<section class="turn pad" id="turn" aria-labelledby="turnH">
-  <div class="head"><h2 id="turnH">A proof you can turn</h2><p>Partitions of <b class="tn">6</b> with at most <b class="tm">3</b> parts, and partitions of <b class="tn">6</b> with largest part at most <b class="tm">3</b>, are equally many. Choose a diagram and turn it to see why.</p></div>
-  <div class="turn-ctl">
-    <div class="stepper"><span id="tnL">Number <i>n</i></span><button type="button" id="tnD" aria-label="Decrease n">−</button><output id="tnV" aria-live="polite">6</output><button type="button" id="tnU" aria-label="Increase n">+</button></div>
-    <div class="stepper"><span>Limit <i>m</i></span><button type="button" id="tmD" aria-label="Decrease m">−</button><output id="tmV" aria-live="polite">3</output><button type="button" id="tmU" aria-label="Increase m">+</button></div>
-    <button class="btn" type="button" id="tAll">Match all pairs</button>
-  </div>
+<section id="turn" data-name="A proof" aria-labelledby="h-turn" hidden>
+  <header class="head"><h1 id="h-turn" tabindex="-1">A proof you can turn</h1><p>Partitions of <b class="tn">6</b> with at most <b class="tm">3</b> parts, and partitions of <b class="tn">6</b> with largest part at most <b class="tm">3</b>, are equally many. Choose a diagram and turn it to see why.</p></header>
   <div class="turn-body">
-    <div class="tgroup"><h3 id="tAH"></h3><div class="fcards" id="tA"></div></div>
-    <div class="tstage"><svg id="tBig" role="img" viewBox="0 0 240 240"></svg><button class="btn dark" type="button" id="tGo"><svg class="i" aria-hidden="true"><use href="#i-turn"/></svg>Turn the diagram</button><p id="tSay" aria-live="polite"></p></div>
-    <div class="tgroup"><h3 id="tBH"></h3><div class="fcards" id="tB"></div></div>
+    <div class="tgroup"><h2 id="tAH"></h2><div class="fcards" id="tA"></div></div>
+    <div class="tstage"><svg id="tBig" role="img" viewBox="0 0 240 240"></svg><button class="btn main" type="button" id="tGo"><svg class="i" aria-hidden="true"><use href="#i-turn"/></svg>Turn the diagram</button><p id="tSay" aria-live="polite"></p></div>
+    <div class="tgroup"><h2 id="tBH"></h2><div class="fcards" id="tB"></div></div>
   </div>
-  <p class="proof"><b>Proof.</b> Turning exchanges rows and columns, so the number of parts becomes the largest part. Turning twice restores the diagram, so every partition has exactly one partner. The two counts are therefore equal.</p>
+  <div class="turn-foot">
+    <div class="turn-ctl">
+      <div class="stepper"><span id="tnL">Number <i>n</i></span><button type="button" id="tnD" aria-label="Decrease n">−</button><output id="tnV" aria-live="polite">6</output><button type="button" id="tnU" aria-label="Increase n">+</button></div>
+      <div class="stepper"><span>Limit <i>m</i></span><button type="button" id="tmD" aria-label="Decrease m">−</button><output id="tmV" aria-live="polite">3</output><button type="button" id="tmU" aria-label="Increase m">+</button></div>
+      <button class="btn" type="button" id="tAll">Match all pairs</button>
+    </div>
+    <p class="proof"><b>Proof.</b> Turning exchanges rows and columns, so the number of parts becomes the largest part. Turning twice restores the diagram, so every partition has exactly one partner. The two counts are therefore equal.</p>
+  </div>
 </section>
 
-<!-- ============ MATHEMATICIANS ============ -->
-<section class="minds pad" id="minds" aria-labelledby="mindsH">
-  <div class="head"><h2 id="mindsH">The people who worked it out</h2><p>Eleven mathematicians, from 1674 to 2011. Press a portrait to read a short biography.</p></div>
-  <ul class="gallery" id="gallery"></ul>
+<section id="minds" data-name="Mathematicians" aria-labelledby="h-minds" hidden>
+  <header class="head"><h1 id="h-minds" tabindex="-1">The mathematicians</h1><p>Eleven people who worked on partitions and making change, from 1674 to 2011. Choose a name to read a short biography.</p></header>
+  <div class="split-view">
+    <nav aria-label="Mathematicians"><ol class="index faces" id="gallery"></ol></nav>
+    <article class="detail person" id="person"></article>
+  </div>
 </section>
-<section class="models pad" id="models" aria-labelledby="modH">
-  <div class="head"><h2 id="modH">Eight moments you can run</h2><p>Each one has a working model. Press play, move the slider and watch the idea happen. Every number is computed live in your browser.</p></div>
-  <div class="moments" id="moments" role="tablist" aria-label="Moments in the history of partitions"></div>
+
+<section id="ideas" data-name="Discoveries" aria-labelledby="h-ideas" hidden>
+  <header class="head"><h1 id="h-ideas" tabindex="-1">Eight discoveries you can try</h1></header>
+  <div class="moments" id="moments" role="tablist" aria-label="Discoveries, by year"></div>
   <div id="exhibit" role="tabpanel" tabindex="-1"></div>
 </section>
 
-<!-- ============ DR. NASSER ============ -->
-<section class="nasser" id="nasser" aria-labelledby="nasH">
-  <div class="nas-top">
-    <img src="img/dr-nasser.webp" width="600" height="600" alt="Portrait of Dr. Mohamad N. Nasser" loading="lazy">
-    <div class="nas-intro">
-      <h2 id="nasH">Dr. Mohamad N. Nasser</h2>
-      <p class="nas-role">Assistant Professor of Mathematics, Beirut Arab University</p>
-      <p>Dr. Nasser is a member of the Department of Mathematics and Computer Science at Beirut Arab University, where he teaches MATH 456, the course on the theory of partitions from which this website originates. He holds a Ph.D. in Pure Mathematics, with a specialisation in Algebra.</p>
-      <p>His research concerns representation theory, and in particular the representations of braid groups: how the crossings of a braid may be expressed as matrices, and what those matrices reveal about the braid itself. He is the author or co-author of approximately thirty research papers.</p>
-      <ul class="nas-links">
+<section id="nasser" data-name="Dr. Nasser" aria-labelledby="h-nasser" class="nasser" hidden>
+  <div class="nas-id">
+    <img src="img/dr-nasser.webp" width="600" height="600" alt="Portrait of Dr. Mohamad N. Nasser">
+    <ul class="nas-links">
         <li><a href="https://www.bau.edu.lb/Staff/science/Mohamad-Nasser/1188" rel="noopener noreferrer" target="_blank">Beirut Arab University<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
         <li><a href="https://www.linkedin.com/in/mohamad-nasser-b66a63144/" rel="noopener noreferrer" target="_blank">LinkedIn<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
         <li><a href="https://scholar.google.com/citations?user=1h0-70EAAAAJ&amp;hl=en" rel="noopener noreferrer" target="_blank">Google Scholar<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
@@ -262,25 +256,36 @@
         <li><a href="https://www.researchgate.net/profile/Mohamad-Nasser-8" rel="noopener noreferrer" target="_blank">ResearchGate<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
         <li><a href="https://orcid.org/0009-0005-0673-0113" rel="noopener noreferrer" target="_blank">ORCID<svg class="i" aria-hidden="true"><use href="#i-out"/></svg></a></li>
       </ul>
-    </div>
   </div>
-  <div class="nas-more pad">
-    <div>
-      <h3>Distinctions and service</h3>
+  <div class="nas-main" data-tabs>
+    <header class="head"><h1 id="h-nasser" tabindex="-1">Dr. Mohamad N. Nasser</h1><p class="nas-role">Assistant Professor of Mathematics, Beirut Arab University</p></header>
+    <div class="tabs" role="tablist" aria-label="About Dr. Nasser">
+      <button type="button" role="tab" id="nt1" aria-controls="np1" aria-selected="true">Profile</button>
+      <button type="button" role="tab" id="nt2" aria-controls="np2" aria-selected="false" tabindex="-1">Distinctions and education</button>
+      <button type="button" role="tab" id="nt3" aria-controls="np3" aria-selected="false" tabindex="-1">Publications</button>
+      <button type="button" role="tab" id="nt4" aria-controls="np4" aria-selected="false" tabindex="-1">Acknowledgement</button>
+    </div>
+    <div class="pane prose" id="np1" role="tabpanel" aria-labelledby="nt1">
+      <p>Dr. Nasser is a member of the Department of Mathematics and Computer Science at Beirut Arab University, where he teaches MATH 456, the course on the theory of partitions from which this website originates. He holds a Ph.D. in Pure Mathematics, with a specialisation in Algebra.</p>
+      <p>His research concerns representation theory, and in particular the representations of braid groups: how the crossings of a braid may be expressed as matrices, and what those matrices reveal about the braid itself. He is the author or co-author of approximately thirty research papers.</p>
+      <figure class="motto"><blockquote>“You are scientists, figure it out!”</blockquote><figcaption>Dr. Nasser to his class. The game follows the same principle: you play, you reason and you verify, and a hint is given only when you ask for one.</figcaption></figure>
+    </div>
+    <div class="pane" id="np2" role="tabpanel" aria-labelledby="nt2" hidden>
+      <h2>Distinctions and service</h2>
       <ul class="plain">
         <li><b>Research Moral Incentive Award</b>, Beirut Arab University, 2026, in recognition of his standing among the most active researchers of the Faculty of Science in 2024–2025.</li>
         <li><b>Invited speaker</b>, Knots and Related Topics, Indian Institute of Technology Ropar, held online in December 2025.</li>
         <li><b>Reviewer</b> for zbMATH Open, the international reviewing service for mathematics, since 2023.</li>
       </ul>
-      <h3>Education</h3>
+      <h2>Education</h2>
       <ul class="years">
         <li><b>2022</b><span>Ph.D. in Pure Mathematics (Algebra), Beirut Arab University</span></li>
         <li><b>2014</b><span>Master’s degree in Discrete Mathematics and Algebra, Lebanese University</span></li>
         <li><b>2012</b><span>Bachelor of Science in Mathematics, Lebanese University</span></li>
       </ul>
     </div>
-    <div>
-      <h3>Selected publications</h3>
+    <div class="pane" id="np3" role="tabpanel" aria-labelledby="nt3" hidden>
+      <h2>Selected publications</h2>
       <ul class="pubs">
         <li><a href="https://doi.org/10.1007/s10013-026-00803-z" rel="noopener noreferrer" target="_blank">Attacks on Fox’s Trapezoidal Conjecture</a><span>With T. I. Mayassi and N. Chbili. Vietnam Journal of Mathematics, 2026.</span></li>
         <li><a href="https://doi.org/10.1007/s13366-025-00798-7" rel="noopener noreferrer" target="_blank">On the faithfulness of a family of representations of the singular braid monoid <i>SM<sub>n</sub></i></a><span>Beiträge zur Algebra und Geometrie, 2026.</span></li>
@@ -290,28 +295,26 @@
         <li><a href="https://doi.org/10.1007/s11565-021-00376-4" rel="noopener noreferrer" target="_blank">On the irreducibility of the extensions of Burau and Gassner representations</a><span>With M. N. Abdulrahim. Annali dell’Università di Ferrara, 2021.</span></li>
       </ul>
     </div>
-  </div>
-  <div class="thanks pad">
-    <h3>Acknowledgement</h3>
-    <div>
+    <div class="pane thanks" id="np4" role="tabpanel" aria-labelledby="nt4" hidden>
+      <h2>Acknowledgement</h2>
       <p>I wish to express my sincere gratitude to Dr. Mohamad N. Nasser, who taught MATH 456 at Beirut Arab University and introduced our class to the theory of partitions. His lectures provided the foundation on which this website is built, and his contribution is present throughout it: in the subject, in the results that are presented, and in the principle that students should first reason towards an answer themselves.</p>
-      <p>It is with great respect that I dedicate this work to him, in appreciation of his teaching and of his commitment to his students.</p>
       <p class="sign">Oussama Tannir</p>
     </div>
   </div>
 </section>
-</main>
 
-<!-- ============ CREDITS ============ -->
-<footer class="credits pad" id="credits">
-  <div class="cr-top">
-    <p class="cr-by">Created by <b>Oussama Tannir</b></p>
+<section id="credits" data-name="Credits" aria-labelledby="h-credits" hidden>
+  <header class="head"><h1 id="h-credits" tabindex="-1">Credits</h1></header>
+  <div class="cr-cols">
     <div>
+      <p class="cr-by">Created by <b>Oussama Tannir</b></p>
       <p>Coin Quest was designed and developed by Oussama Tannir. It grew out of a team paper for MATH 456, Topics in Mathematics, at Beirut Arab University.</p>
       <p><a href="https://github.com/oussamatannir" rel="noopener noreferrer" target="_blank">github.com/oussamatannir</a></p>
+      <h2>A note on the voices</h2>
+      <p>“You are scientists, figure it out!” is what Dr. Nasser told our class. Every other line spoken by a guide in the game was written for this site and is not a real quotation.</p>
+      <h2>Portraits</h2>
+      <p id="portraitCredits"></p>
     </div>
-  </div>
-  <div class="cr-cols">
     <div>
       <h2>References</h2>
       <ol class="refs">
@@ -324,19 +327,21 @@
         <li>D. Kozen and S. Zaks, <a href="https://doi.org/10.1016/0304-3975(94)90134-1" rel="noopener noreferrer" target="_blank">Optimal bounds for the change-making problem</a>, Theoret. Comput. Sci. 123 (1994), 377–388.</li>
         <li>J. H. Bruinier and K. Ono, <a href="https://doi.org/10.1016/j.aim.2013.05.028" rel="noopener noreferrer" target="_blank">Algebraic formulas for the coefficients of half-integral weight harmonic weak Maass forms</a>, Adv. Math. 246 (2013), 198–219.</li>
       </ol>
-    </div>
-    <div>
-      <h2>Portraits</h2>
-      <p id="portraitCredits"></p>
-      <h2>A note on the voices</h2>
-      <p>“You are scientists, figure it out!” is what Dr. Nasser told our class. Every other line spoken by a guide in the game was written for this site and is not a real quotation.</p>
       <h2>Privacy</h2>
       <p>This site uses no cookies, no accounts and no tracking. Your progress is kept only in your own browser.</p>
     </div>
   </div>
-</footer>
+</section>
 
-<dialog class="bio" id="bio" aria-labelledby="bioName"><div class="bio-in" id="bioIn"></div></dialog>
+</main>
+
+<nav class="steps" aria-label="Previous and next section">
+  <a class="btn" id="back" href="#start"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></a>
+  <p id="where">1 of 11</p>
+  <a class="btn main" id="fwd" href="#play"><span>Next: Play</span><svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</nav>
+</div>
+
 <div class="toast" id="toast" role="status"></div>
 <noscript><p class="nojs">Coin Quest is a game and needs JavaScript. Please switch it on, or open the page in another browser.</p></noscript>
 </body>

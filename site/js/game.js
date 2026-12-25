@@ -1,11 +1,11 @@
 /* Coin Quest: the game, the wall of ways and the race against the rivals. */
 (function () {
   'use strict';
-  const { $, $$, RM, EASE, html, icon, fmt, sleep, plural, toast, store, sum, desc, countWays, minCoins, greedy, allWays, color, tone, rod, waysText, shortText, countUp } = CQ;
+  const { $, $$, RM, EASE, html, icon, fmt, sleep, plural, toast, store, sum, desc, countWays, minCoins, greedy, allWays, color, onDark, tone, rod, waysText, shortText, countUp } = CQ;
   const stage = $('#stage'), tray = $('#tray'), track = $('#track'), rule = $('#rule'), prop = $('#prop'), runner = $('.runner', track), bubble = $('.bubble', track);
   const key = w => desc(w).join(',');
 
-  let L, path = [], done = false, hints = 0, best = 0, ways = [], index = new Map(), found = new Set(), shown = new Set(), lastWin = null, guide = CQ.GUIDES[0];
+  let L, path = [], done = false, hints = 0, best = 0, ways = [], index = new Map(), found = new Set(), revealed = new Set(), lastWin = null, guide = CQ.GUIDES[0];
 
   /* ---------- saved progress: only values the game itself could have produced are accepted ---------- */
   const book = {};
@@ -40,9 +40,9 @@
   function props() {
     stage.className = 'stage ' + L.kind; $$('.wheel', tray).forEach(w => w.remove());
     prop.innerHTML = L.kind === 'box'
-      ? '<div class="cab"><svg viewBox="0 0 104 124" preserveAspectRatio="none"><path d="M0 14h52c8 0 13 4 17 11l14 31h12c5 0 9 4 9 9v51H0z" fill="#CB3A2E"/><path d="M0 14h52c8 0 13 4 17 11l1 3H0z" fill="#fff" opacity=".28"/><path d="M14 28h36c5 0 8 2 10 6l10 22H14z" fill="#DFF1F4" stroke="#10292B" stroke-width="3"/><path d="M96 74h8v14h-8z" fill="#F0BE2C"/><path d="M0 104h104v12H0z" fill="#10292B" opacity=".35"/><path d="M22 72h16" stroke="#10292B" stroke-width="4" stroke-linecap="round"/></svg></div>'
+      ? '<div class="cab"><svg viewBox="0 0 104 124" preserveAspectRatio="none"><path d="M0 14h52c8 0 13 4 17 11l14 31h12c5 0 9 4 9 9v51H0z" fill="#2F5186"/><path d="M0 14h52c8 0 13 4 17 11l1 3H0z" fill="#fff" opacity=".18"/><path d="M14 28h36c5 0 8 2 10 6l10 22H14z" fill="#E9EFF8" stroke="#14213A" stroke-width="3"/><path d="M96 74h8v14h-8z" fill="#D5E0F0"/><path d="M0 104h104v12H0z" fill="#14213A" opacity=".45"/><path d="M22 72h16" stroke="#14213A" stroke-width="4" stroke-linecap="round"/></svg></div>'
       : L.kind === 'pill'
-        ? '<div class="cup"><svg viewBox="0 0 78 124"><defs><clipPath id="cupClip"><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="#fff" opacity=".6"/><g clip-path="url(#cupClip)"><rect class="liq" x="0" y="8" width="78" height="116" fill="#C94913" opacity=".85"/></g><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5zM4 8h70M14 40h14M16 66h14M17 92h14" fill="none" stroke="#10292B" stroke-width="3" stroke-linecap="round"/></svg></div>'
+        ? '<div class="cup"><svg viewBox="0 0 78 124"><defs><clipPath id="cupClip"><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="#fff" opacity=".6"/><g clip-path="url(#cupClip)"><rect class="liq" x="0" y="8" width="78" height="116" fill="#6388C0"/></g><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5zM4 8h70M14 40h14M16 66h14M17 92h14" fill="none" stroke="#14213A" stroke-width="2.5" stroke-linecap="round"/></svg></div>'
         : '';
     if (L.kind === 'box') tray.insertAdjacentHTML('beforeend', '<span class="wheel a"></span><span class="wheel b"></span>'), $('.cab', prop).insertAdjacentHTML('beforeend', '<span class="wheel c"></span>');
   }
@@ -119,7 +119,7 @@
     $('#stars').innerHTML = [0, 1, 2].map(i => icon('star').replace('class="i"', `class="i${i < stars ? '' : ' off'}"`)).join('') + `<span class="sr">${stars} of 3 stars</span>`;
     const W = ways.length;
     $('#gf').innerHTML = `<math><mo>[</mo><msup><mi>x</mi><mn>${L.T}</mn></msup><mo>]</mo><mspace width=".35em"/>${L.coins.map(gfTerm).join('<mo>·</mo>')}<mo>=</mo><mn>${W}</mn></math><p>Multiply one factor per ${noun(1)}, then read the coefficient of x<sup>${L.T}</sup>. That is the number of ways: ${W}.</p>`;
-    $('#result').hidden = false;
+    $('#result').hidden = $('#gf').hidden = false; $('#keys').hidden = true; CQ.tab($('#tabGuide'));
     const i = CQ.LEVELS.indexOf(L), nx = $('#next'); nx.hidden = i < 0; if (i >= 0) nx.firstChild.textContent = i === CQ.LEVELS.length - 1 ? 'Back to level 1' : 'Next level';
     levelMarks(); wall(k); CQ.racePending = true;
     if (stars === 3) confetti();
@@ -140,9 +140,9 @@
   }
   function confetti() {
     if (RM) return;
-    for (let i = 0; i < 46; i++) {
-      const b = document.createElement('i'), d = [2, 3, 4, 5, 9, 10, 25][i % 7]; b.className = 'bit';
-      b.style.cssText = `left:${Math.random() * 100}vw;width:${14 + d % 10 * 5}px;background:${color(d)}`; document.body.append(b);
+    for (let i = 0; i < 30; i++) {
+      const b = document.createElement('i'), d = i % 8 + 1; b.className = 'bit';
+      b.style.cssText = `left:${Math.random() * 100}vw;width:${12 + d * 4}px;background:${color(d)}`; document.body.append(b);
       b.animate([{ transform: `rotate(${Math.random() * 90}deg)` }, { transform: `translate(${Math.random() * 160 - 80}px,${innerHeight + 80}px) rotate(${Math.random() * 640 - 320}deg)` }], { duration: 1700 + Math.random() * 1500, delay: Math.random() * 350, easing: 'cubic-bezier(.3,.2,.7,1)', fill: 'backwards' }).onfinish = () => b.remove();
     }
   }
@@ -163,34 +163,34 @@
   const cv = $('#wall'), cx = cv.getContext('2d');
   let geo = null, grow = new Map(), raf = 0;
   function layout() {
-    const W = cv.clientWidth || cv.parentElement.clientWidth, n = ways.length, narrow = W < 700;
-    const cols = n <= 60 ? 1 : narrow ? 2 : n <= 130 ? 2 : 4, h = n <= 8 ? 30 : n <= 60 ? 14 : n <= 200 ? (narrow ? 7 : 10) : narrow ? 5 : 8, g = n <= 60 ? 4 : 2, gap = cols > 1 ? (narrow ? 10 : 18) : 0;
-    const rows = Math.ceil(n / cols), H = rows * (h + g), r = Math.min(2, devicePixelRatio || 1);
+    const box = cv.parentElement, W = box.clientWidth, n = ways.length; if (!W) { geo = null; return; }
+    const room = Math.max(160, parseFloat(getComputedStyle(box).maxHeight) || 300), cols = n <= 40 ? 1 : n <= 100 ? 2 : 4, gap = cols > 1 ? 8 : 0;
+    const rows = Math.ceil(n / cols), pitch = Math.min(26, Math.max(3, Math.floor(room / rows * 2) / 2)), g = pitch > 14 ? 3 : pitch > 6 ? 2 : 1, h = pitch - g, H = rows * pitch, r = Math.min(3, devicePixelRatio || 1);
     cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + 'px'; cx.setTransform(r, 0, 0, r, 0, 0);
     geo = { W, H, cols, rows, h, g, gap, cw: (W - gap * (cols - 1)) / cols };
   }
   function paintRow(i, t) {
     const { cw, gap, h, g, rows } = geo, x = Math.floor(i / rows) * (cw + gap), y = i % rows * (h + g), w = ways[i], k = w.join(',');
     cx.clearRect(x - 1, y, cw + 2, h + g / 2);
-    cx.fillStyle = 'rgba(15,61,68,.12)'; cx.beginPath(); cx.roundRect(x, y, cw, h, Math.min(4, h / 3)); cx.fill();
-    const mine = found.has(k); if (!mine && !shown.has(k)) return;
-    cx.save(); cx.beginPath(); cx.roundRect(x, y, cw * t, h, Math.min(4, h / 3)); cx.clip(); cx.globalAlpha = mine ? 1 : .55;
+    cx.fillStyle = '#E6EBF3'; cx.fillRect(x, y, cw, h);
+    const mine = found.has(k); if (!mine && !revealed.has(k)) return;
+    cx.save(); cx.beginPath(); cx.rect(x, y, cw * t, h); cx.clip(); cx.globalAlpha = mine ? 1 : .45;
     let p = x;
     for (const d of w) {
       const rw = d / L.T * cw, c = tone(L, d); cx.fillStyle = color(c); cx.fillRect(p, y, rw, h);
-      cx.fillStyle = 'rgba(255,255,255,.34)'; cx.fillRect(p, y, rw, Math.max(1, h * .13)); cx.fillStyle = 'rgba(0,0,0,.15)'; cx.fillRect(p, y + h - Math.max(1, h * .14), rw, Math.max(1, h * .14));
-      if (rw > 2.5) { cx.fillStyle = 'rgba(10,44,49,.5)'; cx.fillRect(p + rw - 1, y, 1, h); }
-      if (h >= 24 && rw > 20) { cx.fillStyle = CQ.onDark(c) ? '#fff' : '#10292B'; cx.font = '800 16px Besley, Georgia, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(d, p + rw / 2, y + h / 2 + 1); }
+      if (rw > 2.5) { cx.fillStyle = '#fff'; cx.fillRect(p + rw - 1, y, 1, h); }
+      if (h >= 20 && rw > 16) { cx.fillStyle = onDark(c) ? '#fff' : '#14213A'; cx.font = '650 13px Franklin, Arial, sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(d, p + rw / 2, y + h / 2 + 1); }
       p += rw;
     }
     cx.restore();
   }
-  function paintWall() { if (!geo) layout(); cx.clearRect(0, 0, geo.W, geo.H); ways.forEach((_, i) => paintRow(i, 1)); }
+  function paintWall() { if (!geo) layout(); if (!geo) return; cx.clearRect(0, 0, geo.W, geo.H); ways.forEach((_, i) => paintRow(i, 1)); }
   function animateRows(list, stagger) {
-    if (RM) { paintWall(); return; }
+    if (RM || !geo || $('#paneWays').hidden) { paintWall(); return; }
     const t0 = performance.now(); list.forEach((i, j) => grow.set(i, t0 + j * stagger));
     cancelAnimationFrame(raf);
     (function f(now) {
+      if (!geo) { grow.clear(); return; }
       grow.forEach((s, i) => { const k = Math.min(1, Math.max(0, (now - s) / 620)); paintRow(i, 1 - Math.pow(1 - k, 4)); if (k === 1) grow.delete(i); });
       if (grow.size) raf = requestAnimationFrame(f);
     })(t0);
@@ -198,12 +198,12 @@
   function wall(newKey) {
     const n = ways.length, f = found.size;
     $('#wallTitle').textContent = f === n ? `All ${plural(n, 'way')} found` : `${f} of ${plural(n, 'way')} found`;
-    $('#showAll').hidden = f + shown.size >= n;
+    $('#waysCount').textContent = `${f}/${n}`; $('#showAll').hidden = f + revealed.size >= n;
     cv.setAttribute('aria-label', `Wall with ${n} rows, one for each way to make ${L.T}. ${f} found.`);
     if (newKey) { animateRows([index.get(newKey)], 0); if (f === n && n > 1) toast(`You found every way: ${n} of ${n}`); }
     const list = $('#wallOl'), last = lastWin && key(lastWin); list.textContent = '';
     ways.forEach(w => {
-      const k = w.join(','); if (!found.has(k) && !shown.has(k)) return;
+      const k = w.join(','); if (!found.has(k) && !revealed.has(k)) return;
       const li = document.createElement('li'); li.textContent = shortText(w) + ' ';
       if (w.length === best) li.insertAdjacentHTML('beforeend', '<em class="f">fewest</em>');
       if (k === last) li.insertAdjacentHTML('beforeend', '<em>yours</em>'); else if (!found.has(k)) li.append('(shown)');
@@ -212,7 +212,7 @@
     $('#wallList').hidden = !list.children.length;
   }
   function showAll() {
-    const add = []; ways.forEach((w, i) => { const k = w.join(','); if (!found.has(k) && !shown.has(k)) { shown.add(k); add.push(i); } });
+    const add = []; ways.forEach((w, i) => { const k = w.join(','); if (!found.has(k) && !revealed.has(k)) { revealed.add(k); add.push(i); } });
     animateRows(add, Math.min(60, 2600 / add.length)); wall();
     read(`All ${plural(ways.length, 'way')}. The faded rows were shown to you, so they do not count as found.`);
   }
@@ -220,7 +220,7 @@
   function pick(e) {
     if (!geo) return; const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, c = Math.min(geo.cols - 1, Math.floor(x / (geo.cw + geo.gap))), i = c * geo.rows + Math.floor(y / (geo.h + geo.g)), w = ways[i];
     if (!w) return; const k = w.join(',');
-    read(found.has(k) || shown.has(k) ? `${shortText(w)}: ${count(w.length)}${w.length === best ? ', the fewest possible' : ''}${found.has(k) ? '' : ' (shown)'}.` : `This way uses ${count(w.length)}. You have not found it yet.`);
+    read(found.has(k) || revealed.has(k) ? `${shortText(w)}: ${count(w.length)}${w.length === best ? ', the fewest possible' : ''}${found.has(k) ? '' : ' (shown)'}.` : `This way uses ${count(w.length)}. You have not found it yet.`);
   }
   cv.addEventListener('pointermove', pick); cv.addEventListener('pointerdown', pick);
 
@@ -231,9 +231,15 @@
       const st = $('.st', b); if (st) st.innerHTML = r ? [0, 1, 2].map(i => icon('star').replace('class="i"', `class="i${i < r.stars ? '' : ' off'}"`)).join('') + `<span class="sr">, ${r.stars} of 3 stars</span>` : '';
     });
   }
+  function fit() {
+    const box = $('#coins'), max = Math.max(...L.coins); geo = null;
+    const room = Math.min(box.clientWidth, 34 * parseFloat(getComputedStyle(document.documentElement).fontSize)) - 64 * L.coins.length;
+    [...box.children].forEach((b, i) => { b.style.width = 50 + Math.max(0, room) * L.coins[i] / sum(L.coins) * (max > 12 ? 1 : .8) + 'px'; });
+    drawRule(); draw(false);
+  }
   function load(level, opt = {}) {
     settle();
-    L = level; CQ.level = L; path = []; done = false; hints = 0; lastWin = null; shown = new Set(); CQ.racePending = false;
+    L = level; CQ.level = L; path = []; done = false; hints = 0; lastWin = null; revealed = new Set(); CQ.racePending = false;
     best = minCoins(L.coins, L.T).length; ways = allWays(L.coins, L.T); index = new Map(ways.map((w, i) => [w.join(','), i]));
     found = new Set(!L.own && book[L.id] ? book[L.id].ways : []);
     $('#goal').textContent = L.goal; $('#story').textContent = L.story; $('#sTarget').textContent = L.T + L.unit; bubble.classList.remove('show');
@@ -242,29 +248,35 @@
     if (L.id === 'dollar') $('#rivLevel').textContent = L.title;
     tray.className = 'tray k-' + L.kind; tray.textContent = '';
     const box = $('#coins'); box.className = 'coins k-' + (L.kind === 'coin' ? 'coin' : 'plain'); box.textContent = '';
-    const max = Math.max(...L.coins), room = Math.min(box.clientWidth, 640) - 60 * L.coins.length;
-    L.coins.forEach(d => { const w = 48 + Math.max(0, room) * d / sum(L.coins) * (max > 12 ? 1 : .8), b = rod({ ...L, kind: 'plain' }, d, 60, 'button'); b.type = 'button'; b.style.width = w + 'px'; b.setAttribute('aria-label', `Add ${d}${L.unit === '¢' ? (d === 1 ? ' cent' : ' cents') : ''}`); b.onclick = () => add(d); box.append(b); });
-    props(); drawRule(); draw(false); $('#result').hidden = true; stage.classList.remove('won-stage');
+    L.coins.forEach(d => { const b = rod({ ...L, kind: 'plain' }, d, 60, 'button'); b.type = 'button'; b.setAttribute('aria-label', `Add ${d}${L.unit === '¢' ? (d === 1 ? ' cent' : ' cents') : ''}`); b.onclick = () => add(d); box.append(b); });
+    props(); fit(); $('#result').hidden = $('#gf').hidden = true; $('#keys').hidden = false; stage.classList.remove('won-stage');
     state(`An empty tray. ${L.T}${L.unit} to go.`); speak('Pick a coin to make your first jump. If you are stuck, ask me for a hint.');
     read(ways.length > 1 ? 'Each way you find takes its place in the wall. Order does not matter: the same coins in a different order are one way.' : 'This puzzle has only one way.');
-    levelMarks(); layout(); paintWall(); wall(); idleLanes();
+    levelMarks(); paintWall(); wall(); idleLanes();
     $('#own').hidden = !(L.own || opt.panel);
   }
   CQ.loadLevel = load;
-  CQ.goLevel = (level, opt) => { load(level, opt); $('#play').scrollIntoView(); };
+  CQ.goLevel = (level, opt) => { load(level, opt); if ($('#play').hidden) location.hash = '#play'; else scrollTo(0, 0); };
 
   CQ.LEVELS.forEach((l, i) => { const li = document.createElement('li'); li.innerHTML = `<button type="button" data-id="${l.id}"><span class="n">${i + 1}</span><span class="t">${l.title}</span><span class="st"></span></button>`; li.firstChild.setAttribute('aria-label', `Level ${i + 1}: ${l.title}`); li.firstChild.onclick = () => load(l); $('#levels').append(li); });
 
   /* ---------- guide ---------- */
+  CQ.GUIDES.forEach((g, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.className = i ? 'tile' : 'tile first';
+    b.innerHTML = `<img src="${CQ.face(g.id)}" width="320" height="320" alt=""><span><b>${i ? g.short : g.name}</b><small>${i ? g.yr : 'Our professor, Beirut Arab University'}</small></span>`;
+    b.onclick = () => setGuide(g, true); $('#tiles').append(b);
+  });
+  CQ.chosen = g => {
+    $$('#tiles button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === g.id)));
+    $('#cBig').src = CQ.face(g.id); $('#cQuote').textContent = `“${g.q}”`; $('#cName').textContent = g.name; $('#cYears').textContent = g.real ? 'Assistant Professor of Mathematics, Beirut Arab University' : `${g.yr}. This line was written for the game.`;
+    $('#cGo').textContent = `Play with ${g.short}`; $('#cBio').textContent = g.real ? 'Read the profile' : 'Read the biography'; $('#cBio').href = g.real ? '#nasser' : '#minds/' + g.id;
+  };
   function setGuide(g, loud) {
     guide = g; CQ.guide = g;
     $$('#gFace,#cFace,#dFace,.runner img').forEach(i => { i.src = CQ.face(g.id); });
-    $('#gName').textContent = `${g.short} is your guide`;
-    $$('#gPick button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === g.id));
+    $('#gName').textContent = g.short; CQ.chosen(g);
     if (loud) speak('“' + g.q + '”');
   }
-  CQ.GUIDES.forEach(g => { const b = document.createElement('button'); b.type = 'button'; b.dataset.id = g.id; b.innerHTML = `<img src="${CQ.face(g.id)}" width="88" height="88" alt="" loading="lazy">${g.short}`; b.onclick = () => setGuide(g, true); $('#gPick').append(b); });
-  $('#gChange').onclick = e => { const p = $('#gPick'); p.hidden = !p.hidden; e.currentTarget.setAttribute('aria-expanded', String(!p.hidden)); };
   setGuide(guide);
 
   /* ---------- rivals ---------- */
@@ -329,26 +341,28 @@
     html($('#comment'), `<b>${guide.short}:</b> ${c.join(' ')}`); $('#report').hidden = false;
   }
   $('#race').onclick = race;
-  new IntersectionObserver(e => { if (e[0].isIntersecting && CQ.racePending) race(); }, { threshold: .4 }).observe($('#lanes'));
+  CQ.shown.rivals = () => { if (CQ.racePending) race(); };
 
   /* ---------- controls ---------- */
   $('#undo').onclick = undo; $('#restart').onclick = restart; $('#hint').onclick = hint; $('#showAll').onclick = showAll;
   $('#next').onclick = () => { CQ.goLevel(CQ.LEVELS[(CQ.LEVELS.indexOf(L) + 1) % CQ.LEVELS.length]); };
-  const playing = () => { const r = $('#stage').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && !$('dialog[open]'); };
+  const playing = () => !$('#play').hidden;
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || !playing()) return;
     const n = +e.key; if (n >= 1 && n <= L.coins.length) add(L.coins[n - 1]);
     if (e.key === 'Backspace') { e.preventDefault(); undo(); }
   });
-  let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; drawRule(); draw(false); layout(); paintWall(); }, 120); });
-  document.fonts.ready.then(() => { if (geo && geo.h >= 24) paintWall(); });
+  let rt, lastW = innerWidth; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; if (!$('#play').hidden) { fit(); paintWall(); } }, 120); });
+  CQ.shown.play = () => { fit(); paintWall(); };
+  $('#tabWays').addEventListener('tab', () => { geo = null; paintWall(); });
+  document.fonts.ready.then(() => { if (geo && geo.h >= 20) paintWall(); });
 
   /* ---------- clear progress ---------- */
-  const act = $('#saveAct'), note = $('#saveNote'), idle = 'Progress is saved only in this browser. Nothing is sent anywhere.';
-  function calm(focus) { note.textContent = store.ok ? idle : 'Progress cannot be saved in this browser, but every part of the site still works.'; html(act, '<button class="textlink" id="clearBtn" type="button">Clear progress</button>'); $('#clearBtn').onclick = ask; if (focus) $('#clearBtn').focus(); }
+  const act = $('#saveAct'), note = $('#saveNote'), idle = 'Saved only in this browser.';
+  function calm(focus) { note.textContent = store.ok ? idle : 'Progress cannot be saved in this browser, but everything still works.'; html(act, '<button class="textlink" id="clearBtn" type="button">Clear progress</button>'); $('#clearBtn').onclick = ask; if (focus) $('#clearBtn').focus(); }
   function ask() {
     note.textContent = 'Clear all stars and found ways? This cannot be undone.';
-    html(act, '<button class="btn dark" id="cYes" type="button">Clear</button><button class="btn" id="cNo" type="button">Keep</button>');
+    html(act, '<button class="btn main" id="cYes" type="button">Clear</button><button class="btn" id="cNo" type="button">Keep</button>');
     $('#cNo').onclick = () => calm(true); $('#cNo').focus();
     $('#cYes').onclick = () => { store.clear(); Object.keys(book).forEach(k => delete book[k]); if (CQ.purseReset) CQ.purseReset(); load(L); calm(true); toast('Progress cleared'); };
   }

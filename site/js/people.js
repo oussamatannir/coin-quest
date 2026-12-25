@@ -1,26 +1,22 @@
-/* Coin Quest: the gallery of mathematicians and their biographies. */
+/* Coin Quest: the mathematicians. The list stays in view and one biography is open. */
 (function () {
   'use strict';
-  const { $, $$, html, icon } = CQ, P = CQ.PEOPLE;
+  const { $, $$, html, icon } = CQ, P = CQ.PEOPLE, list = $('#gallery'), box = $('#person');
   const ORDER = [['leibniz', 1674], ['jbernoulli', 1699], ['euler', 1748], ['macmahon', 1918], ['hardy', 1918], ['ramanujan', 1919], ['bellman', 1952], ['polya', 1956], ['kozen', 1994], ['zaks', 1994], ['ono', 2011]];
-  CQ.pic = (id, now) => { const p = P[id]; return p.img ? `<span class="pic"><img src="img/people/${id}.webp" width="600" height="750" alt=""${now ? '' : ' loading="lazy"'}></span>` : `<span class="pic"><span class="mg" aria-hidden="true">${p.mono}</span></span>`; };
-  ORDER.forEach(([id, y]) => { const li = document.createElement('li'); li.innerHTML = `<button type="button">${CQ.pic(id)}<span class="y">${y}</span><span class="nm">${P[id].name}</span></button>`; li.firstChild.setAttribute('aria-label', `${P[id].name}, ${y}. Read the biography`); li.firstChild.onclick = e => open(id, e.currentTarget); $('#gallery').append(li); });
-
-  const dlg = $('#bio'), box = $('#bioIn');
-  function fill(id) {
-    const p = P[id], i = ORDER.findIndex(o => o[0] === id), at = k => ORDER[(i + k + ORDER.length) % ORDER.length][0];
-    html(box, `<div class="bio-pic">${CQ.pic(id, true)}</div><div class="bio-txt"><h2 id="bioName" tabindex="-1">${p.name}</h2><p class="bio-life">${p.life}</p>${p.bio.map(t => `<p>${t}</p>`).join('')}<h3>In the story of partitions</h3><p>${p.part}</p>
-      <p class="bio-src">Sources: ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${s[0]}</a>`).join(', ')}.</p>
-      <div class="bio-act"><button class="btn dark" type="button" id="bioLab">See the working model${icon('arrow')}</button><button class="btn" type="button" id="bioPrev">${icon('back')}Previous</button><button class="btn" type="button" id="bioNext">Next${icon('arrow')}</button></div></div>
-      <button class="bio-x" type="button" id="bioX" aria-label="Close biography">${icon('close')}</button>`);
-    $('#bioX').onclick = () => dlg.close(); $('#bioPrev').onclick = () => { fill(at(-1)); $('#bioPrev').focus({ preventScroll: true }); }; $('#bioNext').onclick = () => { fill(at(1)); $('#bioNext').focus({ preventScroll: true }); };
-    $('#bioLab').onclick = () => { dlg.close(); CQ.openMind(p.lab, true); };
-    dlg.scrollTop = 0;
+  const SHORT = { leibniz: 'Gottfried W. Leibniz', macmahon: 'Percy A. MacMahon', hardy: 'G. H. Hardy' };
+  /* no free portrait exists for three of them, so their initials are shown and no likeness is invented */
+  CQ.pic = (id, kind) => { const p = P[id], face = kind === 'face'; return p.img ? `<img class="${face ? 'ph' : 'big'}" src="img/people/${id}${face ? '-face' : ''}.webp"${face ? ' width="320" height="320"' : ''} alt="${face ? '' : `Portrait of ${p.name}`}">` : `<span class="${face ? 'ph' : 'big'} mg" aria-hidden="true">${p.mono}</span>`; };
+  ORDER.forEach(([id, y]) => { const li = document.createElement('li'); li.innerHTML = `<a href="#minds/${id}">${CQ.pic(id, 'face')}<span>${SHORT[id] || P[id].name}</span><small>${y}</small></a>`; list.append(li); });
+  let open = 'leibniz';
+  function show(id) {
+    if (!ORDER.some(o => o[0] === id)) id = 'leibniz'; open = id;
+    const p = P[id], i = ORDER.findIndex(o => o[0] === id), at = k => ORDER[(i + k + ORDER.length) % ORDER.length][0], lab = CQ.MINDS.find(m => m.id === p.lab);
+    $$('a', list).forEach((a, k) => { if (k === i) { a.setAttribute('aria-current', 'true'); const u = list, li = a.parentElement; if (u.scrollWidth > u.clientWidth) u.scrollLeft = li.offsetLeft - u.clientWidth / 2 + li.clientWidth / 2; } else a.removeAttribute('aria-current'); });
+    html(box, `<div class="p-pic">${CQ.pic(id)}</div><div class="p-txt"><h2>${p.name}</h2><p class="p-life">${p.life}</p>${p.bio.map(t => `<p>${t}</p>`).join('')}<h3>In the story of partitions</h3><p>${p.part}</p>
+      <div class="p-end"><p class="p-src">Sources: ${p.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener noreferrer">${s[0]}</a>`).join(', ')}.</p><a class="btn" href="#ideas/${p.lab}">Try the discovery of ${lab.yr}${icon('arrow')}</a></div></div>
+      <nav class="turner" aria-label="Previous and next mathematician"><a href="#minds/${at(-1)}" id="pPrev">${icon('back')}<span><small>Previous</small>${P[at(-1)].name}</span></a><span class="n">${i + 1} of ${ORDER.length}</span><a href="#minds/${at(1)}" id="pNext"><span><small>Next</small>${P[at(1)].name}</span>${icon('arrow')}</a></nav>`);
   }
-  /* Safari does not focus a pressed button. Focusing it first lets the browser return there when the dialog closes. */
-  function open(id, by) { if (by) by.focus({ preventScroll: true }); fill(id); dlg.showModal(); $('#bioName').focus({ preventScroll: true }); }
-  CQ.openBio = open;
-  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  CQ.shown.minds = item => show(item || open);
 
   const W = 'https://commons.wikimedia.org/wiki/File:';
   const CREDIT = [
@@ -28,5 +24,5 @@
     ['Euler', 'Jakob Emanuel Handmann', 'Leonhard_Euler_2.jpg', 'public domain'], ['MacMahon', 'photographer unknown', 'Percy_MacMahon.jpg', 'public domain'], ['Hardy', 'photographer unknown', 'Godfrey_Harold_Hardy_1.jpg', 'public domain'],
     ['Ramanujan', 'passport photograph', 'Srinivasa_Ramanujan_-_OPC_-_2_(cleaned).jpg', 'public domain'], ['Pólya', 'Thane Plambeck', 'George_P%C3%B3lya_ca_1973.jpg', 'CC BY 2.0'], ['Ono', 'AllenS', 'Ken_Ono_Washington_2009.jpg', 'public domain']
   ];
-  $('#portraitCredits').innerHTML = 'Redrawn as engravings from photographs and paintings on Wikimedia Commons: ' + CREDIT.map(([n, by, f, lic]) => `<a href="${W + f}" target="_blank" rel="noopener noreferrer">${n}</a> (${by}, ${lic === 'CC BY 2.0' ? '<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>' : lic})`).join('; ') + '. The portrait of Dr. Nasser is used with his permission.';
+  $('#portraitCredits').innerHTML = 'From Wikimedia Commons, cropped and toned: ' + CREDIT.map(([n, by, f, lic]) => `<a href="${W + f}" target="_blank" rel="noopener noreferrer">${n}</a> (${by}, ${lic === 'CC BY 2.0' ? '<a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener noreferrer">CC BY 2.0</a>' : lic})`).join('; ') + '. The portrait of Dr. Nasser is used with his permission.';
 })();
