@@ -1,5 +1,7 @@
 # Coin Quest
 
+**Play it: https://coin-quest-math.vercel.app/**
+
 A website you play to learn the theory of partitions. The machine owes you 40 cents. Which coins do you take, how many ways are there, and why does "biggest coin first" sometimes fail?
 
 Every coin is a rod as long as its value, so an amount is a length to fill exactly. The same picture then carries the mathematics, from Leibniz in 1674 to Bruinier and Ono in 2011.
