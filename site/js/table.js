@@ -1,16 +1,17 @@
 /* Coin Quest: Bellman's table, one cell at a time. */
 (function () {
   'use strict';
-  const { $, $$, plural, rod, html } = CQ, L = { kind: 'plain', coins: [] };
+  const { $, $$, plural, rod, html, color, tone } = CQ, L = { kind: 'plain', coins: [] };
   let queue = [], timer = null, cells = [], coins = [], T = 0;
   const wrap = $('#dpWrap'), bar = $('#dpRod');
 
   function setup() {
     coins = [...new Set($('#dpCoins').value.split(/[^0-9]+/).map(Number).filter(x => x > 0 && x <= 30))].sort((a, b) => a - b).slice(0, 8); if (!coins.length) coins = [1, 2, 5];
+    L.coins = coins;
     T = Math.max(1, Math.min(30, Math.round(+$('#dpT').value) || 10)); $('#dpT').value = T; $('#dpCoins').value = coins.join(', ');
     const tb = $('#dpTable'), row = (h, f) => `<tr>${h}${Array.from({ length: T + 1 }, (_, t) => f(t)).join('')}</tr>`;
     tb.innerHTML = '<caption class="sr">Ways to make each amount t, adding one coin per row</caption>' + row('<th class="rh" scope="col">Coins</th>', t => `<th scope="col">${t}</th>`) + row('<th class="rh" scope="row">none</th>', t => `<td>${t ? 0 : 1}</td>`) + coins.map(() => row('<th class="rh" scope="row"></th>', () => '<td class="e"></td>')).join('');
-    [...tb.rows].slice(2).forEach((r, i) => { const d = coins[i], e = rod(L, d, 60); e.style.setProperty('--w', Math.min(84, 34 + d * 5) + 'px'); r.cells[0].append(e);  });
+    [...tb.rows].slice(2).forEach((r, i) => { const d = coins[i], e = rod(L, d, 60); r.style.setProperty('--r', color(tone(L, d))); e.style.setProperty('--w', Math.min(84, 34 + d * 5) + 'px'); r.cells[0].append(e);  });
     cells = [...tb.rows].slice(1).map(r => [...r.cells].slice(1));
     const C = [Array.from({ length: T + 1 }, (_, t) => (t ? 0 : 1))]; queue = [];
     coins.forEach((d, k) => { const i = k + 1; C[i] = []; for (let t = 0; t <= T; t++) { const up = C[i - 1][t], left = t >= d ? C[i][t - d] : 0; C[i][t] = up + left; queue.push({ i, t, d, up, left, v: C[i][t] }); } });
@@ -23,7 +24,7 @@
     $$('td', $('#dpTable')).forEach(c => c.classList.remove('cur', 'up', 'left'));
     const s = queue.shift(), who = CQ.guide.short;
     if (!s) {
-      stop(); bar.style.opacity = 0; const a = cells[coins.length][T]; a.classList.add('ans');
+      stop(); bar.style.opacity = 0; const a = cells[coins.length][T]; a.classList.add('ans'); CQ.burst(a, 18);
       say(`<b>${who}:</b> Done. There ${a.textContent === '1' ? 'is' : 'are'} <b>${plural(+a.textContent, 'way')}</b> to make ${T} with ${coins.join(', ')}. The last cell holds the answer.`); return;
     }
     const c = cells[s.i][s.t]; c.textContent = s.v; c.classList.remove('e'); c.classList.add('cur'); cells[s.i - 1][s.t].classList.add('up');

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { $, $$, sum, desc, plural, rod, store, pays, perfect, solutions } = CQ, TOTALS = [5, 7, 11, 15], L = { kind: 'plain', coins: [] };
-  let n = 7, purse = [], found = {};
+  let n = 7, purse = [], found = {}, was = [];
 
   const factor = p => { const c = new Map(); p.forEach(d => c.set(d, (c.get(d) || 0) + 1)); return [...c.values()].map(k => k + 1).join(' × '); };
   const SOL = Object.fromEntries(TOTALS.map(t => [t, solutions(t)]));
@@ -16,7 +16,7 @@
   function draw(fresh, msg) {
     const s = sum(purse), W = $('#pTray').clientWidth || 600, w = pays(purse, n), tray = $('#pTray'); tray.textContent = '';
     purse.forEach((d, i) => { const r = rod(L, d, d / n * W, 'button'); r.type = 'button'; r.style.width = d / n * 100 + '%'; r.setAttribute('aria-label', `Remove coin ${d}`); if (fresh === i) r.classList.add('new'); r.onclick = () => { purse.splice(i, 1); draw(); const next = tray.children[Math.min(i, tray.children.length - 1)]; (next || $('#pCoins button')).focus(); }; tray.append(r); });
-    $('#pCells').innerHTML = w.slice(1).map((v, i) => `<div class="${v === 1 ? 'one' : v ? 'many' : ''}"><b>${i + 1}</b>${v}<small>${v === 1 ? 'one way' : v ? 'several' : 'none'}</small></div>`).join('');
+    $('#pCells').innerHTML = w.slice(1).map((v, i) => `<div class="${v === 1 ? 'one' : v ? 'many' : ''}${v && was[i + 1] !== v ? ' pop' : ''}"><b>${i + 1}</b>${v}<small>${v === 1 ? 'one way' : v ? 'several' : 'none'}</small></div>`).join(''); was = w;
     $('#pClear').disabled = !purse.length;
     let t = msg;
     if (!t && s === n) {

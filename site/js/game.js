@@ -38,11 +38,11 @@
     html(rule, h);
   }
   function props() {
-    stage.className = 'stage ' + L.kind; $$('.wheel', tray).forEach(w => w.remove());
+    stage.className = 'stage ' + L.kind; stage.dataset.lv = L.id; CQ.scene(L); $$('.wheel', tray).forEach(w => w.remove());
     prop.innerHTML = L.kind === 'box'
-      ? '<div class="cab"><svg viewBox="0 0 104 124" preserveAspectRatio="none"><path d="M0 14h52c8 0 13 4 17 11l14 31h12c5 0 9 4 9 9v51H0z" fill="#2F5186"/><path d="M0 14h52c8 0 13 4 17 11l1 3H0z" fill="#fff" opacity=".18"/><path d="M14 28h36c5 0 8 2 10 6l10 22H14z" fill="#E9EFF8" stroke="#14213A" stroke-width="3"/><path d="M96 74h8v14h-8z" fill="#D5E0F0"/><path d="M0 104h104v12H0z" fill="#14213A" opacity=".45"/><path d="M22 72h16" stroke="#14213A" stroke-width="4" stroke-linecap="round"/></svg></div>'
+      ? '<div class="cab"><i class="puff"></i><i class="puff"></i><i class="puff"></i><svg viewBox="0 0 104 124" preserveAspectRatio="none"><path d="M0 14h52c8 0 13 4 17 11l14 31h12c5 0 9 4 9 9v51H0z" fill="#C84E36"/><path d="M0 14h52c8 0 13 4 17 11l1 3H0z" fill="#fff" opacity=".18"/><path d="M14 28h36c5 0 8 2 10 6l10 22H14z" fill="#E9EFF8" stroke="#14213A" stroke-width="3"/><path d="M96 74h8v14h-8z" fill="#D5E0F0"/><path d="M0 104h104v12H0z" fill="#14213A" opacity=".45"/><path d="M22 72h16" stroke="#14213A" stroke-width="4" stroke-linecap="round"/></svg></div>'
       : L.kind === 'pill'
-        ? '<div class="cup"><svg viewBox="0 0 78 124"><defs><clipPath id="cupClip"><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="#fff" opacity=".6"/><g clip-path="url(#cupClip)"><rect class="liq" x="0" y="8" width="78" height="116" fill="#6388C0"/></g><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5zM4 8h70M14 40h14M16 66h14M17 92h14" fill="none" stroke="#14213A" stroke-width="2.5" stroke-linecap="round"/></svg></div>'
+        ? '<div class="cup"><svg viewBox="0 0 78 124"><defs><clipPath id="cupClip"><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z"/></clipPath></defs><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5z" fill="#fff" opacity=".6"/><g clip-path="url(#cupClip)"><g class="liq"><path class="wave" d="M-78 14q19.5-9 39 0t39 0 39 0 39 0 39 0 39 0v112H-78z" fill="#1B7F72"/><circle class="fizz" cx="28" cy="100" r="4"/><circle class="fizz" cx="46" cy="108" r="3"/><circle class="fizz" cx="38" cy="96" r="2.5"/></g></g><path d="M8 8h62l-7 108a6 6 0 0 1-6 5H21a6 6 0 0 1-6-5zM4 8h70M14 40h14M16 66h14M17 92h14" fill="none" stroke="#14213A" stroke-width="2.5" stroke-linecap="round"/></svg></div>'
         : '';
     if (L.kind === 'box') tray.insertAdjacentHTML('beforeend', '<span class="wheel a"></span><span class="wheel b"></span>'), $('.cab', prop).insertAdjacentHTML('beforeend', '<span class="wheel c"></span>');
   }
@@ -62,7 +62,7 @@
     tray.setAttribute('aria-label', path.length ? `${waysText(path)}, ${s} of ${L.T} filled` : `Empty tray, 0 of ${L.T} filled`);
     /* one arc per jump */
     let p = 0, h = '';
-    if (path.length <= 45) path.forEach(d => { const w = pct(d); h += `<span data-s="left:${pct(p)}%;width:${w}%;height:${Math.min(44, 12 + w * .7)}px"></span>`; p += d; });
+    if (path.length <= 45) path.forEach(d => { const w = pct(d); h += `<span data-s="left:${pct(p)}%;width:${w}%;height:${Math.min(44, 12 + w * .7)}px;border-color:${color(tone(L, d))}"></span>`; p += d; });
     html($('.arcs', track), h);
     const half = runner.offsetWidth / 2, tw = track.clientWidth; runner.style.left = Math.min(Math.max(s / L.T * tw, half), tw - half) + 'px';
     if (fresh && !CQ.RM) runner.firstElementChild.animate((guide.id !== 'nasser' && HOP[L.kind]) || HOP.coin, { duration: 560, easing: 'cubic-bezier(.2,.7,.2,1)' });
@@ -282,16 +282,16 @@
   /* ---------- rivals ---------- */
   const luck = (out, n) => (out === 'opt' ? 'The minimum' : `Made it, ${count(n)}`);
   const RIVALS = [
-    { id: 'greedy', name: 'Greedy cashier', mono: 'G', sub: 'Always takes the biggest one that fits.', plan() { const g = greedy(L.coins, L.T); return g.stuck ? { steps: g.path, out: 'stuck', left: g.left } : { steps: g.path, out: g.path.length === best ? 'opt' : 'ok' }; } },
-    { id: 'rookie', name: 'The rookie', mono: 'R', sub: 'Picks at random and never looks ahead.', plan() { let p = 0; const s = []; for (;;) { const d = L.coins[Math.floor(Math.random() * L.coins.length)]; s.push(d); if (p + d > L.T) return { steps: s, out: 'bust', from: p, to: p + d }; p += d; if (p === L.T) return { steps: s, out: s.length === best ? 'opt' : 'ok' }; } } },
-    { id: 'penny', name: 'The penny counter', mono: 'P', sub: 'Trusts only the smallest one.', plan() { const m = Math.min(...L.coins), n = Math.floor(L.T / m), r = L.T - n * m, s = Array(n).fill(m); return r ? { steps: s, out: 'stuck', left: r } : { steps: s, out: n === best ? 'opt' : 'ok' }; } },
-    { id: 'bellman', name: 'Bellman’s plan', mono: 'B', sub: 'Checks every smaller amount first.', plan() { return { steps: minCoins(L.coins, L.T), out: 'opt' }; } }
+    { id: 'greedy', name: 'Greedy cashier', mono: 'G', hue: 3, sub: 'Always takes the biggest one that fits.', plan() { const g = greedy(L.coins, L.T); return g.stuck ? { steps: g.path, out: 'stuck', left: g.left } : { steps: g.path, out: g.path.length === best ? 'opt' : 'ok' }; } },
+    { id: 'rookie', name: 'The rookie', mono: 'R', hue: 4, sub: 'Picks at random and never looks ahead.', plan() { let p = 0; const s = []; for (;;) { const d = L.coins[Math.floor(Math.random() * L.coins.length)]; s.push(d); if (p + d > L.T) return { steps: s, out: 'bust', from: p, to: p + d }; p += d; if (p === L.T) return { steps: s, out: s.length === best ? 'opt' : 'ok' }; } } },
+    { id: 'penny', name: 'The penny counter', mono: 'P', hue: 5, sub: 'Trusts only the smallest one.', plan() { const m = Math.min(...L.coins), n = Math.floor(L.T / m), r = L.T - n * m, s = Array(n).fill(m); return r ? { steps: s, out: 'stuck', left: r } : { steps: s, out: n === best ? 'opt' : 'ok' }; } },
+    { id: 'bellman', name: 'Bellman’s plan', mono: 'B', hue: 2, sub: 'Checks every smaller amount first.', plan() { return { steps: minCoins(L.coins, L.T), out: 'opt' }; } }
   ];
-  html($('#lanes'), RIVALS.map(r => `<div class="lane" id="lane-${r.id}"><div><h3>${r.name}</h3><p>${r.sub}</p></div><div class="tray mini" role="img"></div><p class="out"></p></div>`).join(''));
+  html($('#lanes'), RIVALS.map(r => `<div class="lane" id="lane-${r.id}" data-s="--h:${color(r.hue)}"><div><h3>${r.name}</h3><p>${r.sub}</p></div><div class="run"><div class="tray mini" role="img"></div><i class="racer" aria-hidden="true">${r.mono}</i></div><p class="out"></p></div>`).join(''));
   let token = 0;
   function idleLanes() {
     token++; $('#report').hidden = true; $('#race span').textContent = 'Race the rivals'; $('#race').disabled = false;
-    RIVALS.forEach(r => { const l = $('#lane-' + r.id), t = $('.tray', l); l.dataset.out = ''; t.className = 'tray mini k-' + L.kind; t.textContent = ''; t.setAttribute('aria-label', `${r.name}: waiting`); $('.out', l).textContent = 'Waiting at the start'; });
+    RIVALS.forEach(r => { const l = $('#lane-' + r.id), t = $('.tray', l); l.dataset.out = ''; t.className = 'tray mini k-' + L.kind; t.textContent = ''; t.setAttribute('aria-label', `${r.name}: waiting`); $('.out', l).textContent = 'Waiting at the start'; $('.racer', l).style.left = '0%'; });
   }
   function run(r, plan, tok) {
     return new Promise(res => {
@@ -301,7 +301,7 @@
         const n = st.length, txt = plan.out === 'bust' ? ['Bust', `${plan.to} is past ${L.T}`] : plan.out === 'stuck' ? ['Stuck', `${plan.left} left and nothing fits`] : [luck(plan.out, n), plan.out === 'opt' ? count(n) : `${best} would do`];
         l.dataset.out = plan.out; html(out, `<b>${txt[0]}</b>${txt[1]}`); t.setAttribute('aria-label', `${r.name}: ${shortText(st) || 'nothing'}`); res(performance.now() - t0);
       };
-      const place = () => { const d = st[i++], e = rod(L, d, Math.min(d, L.T - p) / L.T * W * .95); e.style.width = pct(d) + '%'; if (p + d > L.T) { e.classList.add('over'); e.style.left = pct(p) + '%'; const edge = document.createElement('i'); edge.className = 'edge'; t.append(edge); } else if (dur > 90) e.classList.add('new'); t.append(e); p += d; out.textContent = `${Math.min(p, 9999)} so far`; };
+      const place = () => { const d = st[i++], e = rod(L, d, Math.min(d, L.T - p) / L.T * W * .95); e.style.width = pct(d) + '%'; if (p + d > L.T) { e.classList.add('over'); e.style.left = pct(p) + '%'; const edge = document.createElement('i'); edge.className = 'edge'; t.append(edge); } else if (dur > 90) e.classList.add('new'); t.append(e); p += d; $('.racer', l).style.left = Math.min(100, pct(p)) + '%'; out.textContent = `${Math.min(p, 9999)} so far`; };
       if (CQ.RM) { while (i < st.length) place(); end(); return; }
       (function step() { if (tok !== token) return res(null); if (i >= st.length) return end(); place(); setTimeout(step, dur); })();
     });
@@ -327,7 +327,7 @@
     const done3 = all.filter(x => x.plan.out === 'opt' || x.plan.out === 'ok').sort((a, b) => size(a) - size(b) || order.indexOf(a.r.id) - order.indexOf(b.r.id));
     const place = x => 1 + done3.filter(y => size(y) < size(x)).length, fin = done3.filter(x => place(x) <= 3), first = fin.filter(x => place(x) === 1);
     const shown = fin.length === 3 ? [fin[1], fin[0], fin[2]] : fin; $('#podium').dataset.n = shown.length;
-    html($('#podium'), shown.map(x => `<div class="pod">${x.r.id === 'you' ? `<img src="${CQ.face(guide.id)}" width="52" height="52" alt="">` : `<span class="mono">${x.r.mono}</span>`}<b>${x.r.name}</b>${count(size(x))}<div class="rod h${place(x)}">${place(x)}</div></div>`).join(''));
+    html($('#podium'), shown.map(x => `<div class="pod">${x.r.id === 'you' ? `<img src="${CQ.face(guide.id)}" width="52" height="52" alt="">` : `<span class="mono" data-s="background:${color(x.r.hue)}">${x.r.mono}</span>`}<b>${x.r.name}</b>${count(size(x))}<div class="rod h${place(x)}">${place(x)}</div></div>`).join(''));
     $('#podTitle').textContent = first.length === 1 ? (first[0].r.id === 'you' ? 'You win' : `${first[0].r.name} wins`) : `${first[0].r.id === 'you' ? 'You share' : 'Shared'} first place, with ${count(size(first[0]))}`;
     const P = Object.fromEntries(plans.map(x => [x.r.id, x.plan])), g = P.greedy, k = P.rookie, n = P.penny, c = [];
     if (g.out === 'stuck') c.push(`The greedy cashier got stuck with ${g.left} left, although ${plural(ways.length, 'way')} ${ways.length === 1 ? 'exists' : 'exist'}. Biggest first is not always safe.`);

@@ -1,17 +1,19 @@
 /* Coin Quest: conjugation, a proof the visitor carries out by turning a Ferrers diagram. */
 (function () {
   'use strict';
-  const { $, $$, S, partitions, conjugate, plural } = CQ;
+  const { $, $$, S, partitions, conjugate, plural, color } = CQ;
   let n = 6, m = 3, A = [], B = [], sel = null, turned = false;
+  /* a dot keeps the colour of the row it started in, so after a turn the rows can be seen standing as columns */
+  const hue = r => color([2, 3, 4, 5, 6, 7, 0, 8][r % 8]);
   const id = p => p.join(' + ');
 
-  function dots(p, size) {
+  function dots(p, size, side) {
     const w = p[0], h = p.length, s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     s.setAttribute('viewBox', `0 0 ${w * 10} ${h * 10}`); s.setAttribute('width', w * size); s.setAttribute('height', h * size); s.setAttribute('aria-hidden', 'true');
-    p.forEach((k, r) => { for (let c = 0; c < k; c++) S('circle', { cx: c * 10 + 5, cy: r * 10 + 5, r: 4 }, s); }); return s;
+    p.forEach((k, r) => { for (let c = 0; c < k; c++) S('circle', { cx: c * 10 + 5, cy: r * 10 + 5, r: 4, fill: hue(side === 'B' ? c : r) }, s); }); return s;
   }
   function card(p, box, side) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'fcard'; b.dataset.p = id(p); b.append(dots(p, 8)); const t = document.createElement('span'); t.textContent = id(p); b.append(t);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fcard'; b.dataset.p = id(p); b.append(dots(p, 8, side)); const t = document.createElement('span'); t.textContent = id(p); b.append(t);
     b.setAttribute('aria-label', `${id(p)}, ${plural(p.length, 'part')}, largest part ${p[0]}`); b.setAttribute('aria-pressed', 'false'); b.onclick = () => choose(p, side); box.append(b);
   }
   const svg = $('#tBig'), CELL = 28;
@@ -21,7 +23,7 @@
     S('path', { d: `M0 0 L${side} ${side}`, stroke: '#6388C0', 'stroke-width': 1.5, 'stroke-dasharray': '4 5', opacity: .7 }, g);
     from.forEach((len, r) => { for (let c = 0; c < len; c++) o.push([r, c]); });
     o.forEach(([r, c]) => {
-      const el = S('circle', { r: cell * .39, fill: animate ? '#6388C0' : '#14294D' }, g), a = [c, r], b = animate ? [r, c] : a, at = ([x, y]) => `translate(${(x + .5) * cell}px,${(y + .5) * cell}px)`;
+      const el = S('circle', { r: cell * .39, fill: hue(sel && (sel.side === 'B') !== turned ? c : r) }, g), a = [c, r], b = animate ? [r, c] : a, at = ([x, y]) => `translate(${(x + .5) * cell}px,${(y + .5) * cell}px)`;
       el.style.transform = at(b); if (animate && !CQ.RM) el.animate([{ transform: at(a) }, { transform: at(b) }], { duration: 620, easing: 'cubic-bezier(.3,0,.1,1)', delay: (r + c) * 18, fill: 'backwards' });
     });
     svg.setAttribute('aria-label', `Diagram of ${id(p)}`);
@@ -37,7 +39,7 @@
     const p = sel.p, c = conjugate(p); turned = !turned; if (turned) big(c, true); else big(p, false), CQ.RM || big2(p);
     marks(); $('#tSay').textContent = turned ? (id(p) === id(c) ? `${id(p)}: this diagram is its own partner.` : `${id(p)} becomes ${id(c)}.`) : `Turned back. ${id(p)} is restored.`;
   }
-  function big2(p) { big(p, true); $$('circle', svg).forEach(e => e.setAttribute('fill', '#14294D')); }
+  function big2(p) { big(p, true); }
   function numbers(on) {
     $$('.fcard em').forEach(e => e.remove()); $('#tAll').textContent = on ? 'Hide the pairs' : 'Match all pairs'; $('#tAll').dataset.on = on ? '1' : '';
     if (on) A.forEach((p, i) => { [['#tA', id(p)], ['#tB', id(conjugate(p))]].forEach(([q, k]) => { const e = document.createElement('em'); e.textContent = i + 1; $$('.fcard', $(q)).find(b => b.dataset.p === k).append(e); }); });

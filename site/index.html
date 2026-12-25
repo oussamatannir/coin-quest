@@ -29,6 +29,7 @@
 <script src="js/core.js" defer></script>
 <script src="js/data.js" defer></script>
 <script src="js/feel.js" defer></script>
+<script src="js/scenes.js" defer></script>
 <script src="js/game.js" defer></script>
 <script src="js/own.js" defer></script>
 <script src="js/apps.js" defer></script>
@@ -122,6 +123,7 @@
       <p id="story">You paid too much. The machine owes you 40 cents in US coins.</p>
       <dl class="stats"><div><dt>Target</dt><dd id="sTarget">40¢</dd></div><div><dt>Position</dt><dd id="sPos">0</dd></div><div><dt id="sName">Coins used</dt><dd id="sJumps">0</dd></div></dl>
       <div class="stage" id="stage">
+        <div class="scene" id="scene" aria-hidden="true"></div>
         <div class="track" id="track" aria-hidden="true"><div class="arcs"></div><svg class="flag" viewBox="0 0 40 72"><path class="pole" d="M38 2v70"/><path class="cloth" d="M37 4H8l6 9-6 9h29z"/></svg><div class="runner"><img src="img/people/nasser-face.webp" width="48" height="48" alt=""></div><div class="bubble"></div></div>
         <div class="tray" id="tray" role="img" aria-label="0 of 40 filled"></div>
         <div class="prop" id="prop" aria-hidden="true"></div>

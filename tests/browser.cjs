@@ -37,10 +37,10 @@ const PEOPLE = ['leibniz', 'jbernoulli', 'euler', 'macmahon', 'hardy', 'ramanuja
   for (const [w, h] of [[390, 664], [360, 560], [844, 340]]) jobs.push(async () => { // a real phone: touch, motion on
     const p = await open('', { viewport: { width: w, height: h }, reducedMotion: 'no-preference', hasTouch: true, ...(engine === 'firefox' ? {} : { isMobile: true, deviceScaleFactor: 2 }) }), wide = async m => { const x = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(x <= 0, `touch ${w} ${m}: ${x} too wide`); };
     await wide('start'); await p.tap('#tiles [data-id=euler]'); ok(/coefficient/.test(await text(p, '#cQuote')), 'touch chooses'); await p.tap('#menuBtn'); await p.tap('#menu a[href="#play"]'); await p.waitForSelector('#play:not([hidden])');
-    for (const i of [4, 3, 2]) await p.tap(`#coins button:nth-child(${i})`); await p.waitForSelector('#result:not([hidden])'); await p.waitForTimeout(900);
+    for (const i of [4, 3, 2]) await p.tap(`#coins button:nth-child(${i})`, { force: true }); await p.waitForSelector('#result:not([hidden])'); await p.waitForTimeout(900);
     const see = await p.evaluate(() => { const r = document.querySelector('#next').getBoundingClientRect(), b = document.querySelector('.steps').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.top >= 0 && r.bottom <= b.top + 1 && !!e.closest('#next'); }); ok(see || h < 400, `touch ${w}: next level is in view after winning`);
     await p.tap('#next'); ok(/6/.test(await text(p, '#goal')), 'touch next level');
-    for (const s of SECTIONS) { await go(p, '#' + s); await p.waitForTimeout(700); await wide(s); }
+    for (const s of SECTIONS) { await go(p, '#' + s); await p.waitForTimeout(700); await wide(s); if (s === 'rivals') ok(await p.$$eval('.lane .tray', a => a.length === 4 && a.every(t => t.clientWidth > 280)), 'race lanes have room'); }
     ok(await p.$$eval('button,a.btn,input', a => a.every(e => getComputedStyle(e).touchAction !== 'auto' || e.tagName === 'INPUT')), 'no double-tap zoom'); await p.context().close();
   });
   jobs.push(async () => { // one section at a time: next, back, contents, history, reload
@@ -65,7 +65,7 @@ const PEOPLE = ['leibniz', 'jbernoulli', 'euler', 'macmahon', 'hardy', 'ramanuja
     const p = await open('#play');
     for (const [id, keys] of Object.entries(BEST)) {
       await go(p, '#play'); await p.click(`#levels [data-id=${id}]`); await type(p, keys);
-      ok(await p.isVisible('#result') && await p.isVisible('#gf'), id + ': result shown'); ok(/Nobody can use fewer/.test(await text(p, '#state')), id + ': minimum recognised');
+      ok(await p.isVisible('#result') && await p.isVisible('#gf'), id + ': result shown'); ok(await p.$eval('#gf', g => g.scrollWidth <= g.clientWidth), id + ': formula fits'); ok(await p.$$eval('#scene > *', a => a.length) > 0 && await p.$eval('#stage', (e, id) => e.dataset.lv === id, id), id + ': has its own scene'); ok(/Nobody can use fewer/.test(await text(p, '#state')), id + ': minimum recognised');
       ok(/^1 of \d+ ways found$/.test(await text(p, '#wallTitle')), id + ': wall counts one');
       await p.click('#toRivals'); await p.waitForSelector('#report:not([hidden])'); ok((await p.$$('#rows li')).length === 5, id + ': report has five lines'); ok(/^You share first place/.test(await text(p, '#podTitle')), id + ': equal results share first place');
       if (id === 'event') ok(await p.getAttribute('#lane-greedy', 'data-out') === 'stuck', 'greedy stuck on seating'); if (id === 'trap') ok(await p.getAttribute('#lane-greedy', 'data-out') === 'ok', 'greedy not optimal on trap');

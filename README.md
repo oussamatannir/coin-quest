@@ -48,6 +48,7 @@ Plain HTML, CSS and JavaScript, with no framework, no build step and no requests
 | `site/js/people.js`, `apps.js`, `data.js` | Biographies, real-life uses, levels and guides |
 | `site/js/main.js` | Moving between the sections |
 | `site/js/feel.js` | The gold cue, the coins that circle a portrait, and the motion switch |
+| `site/js/scenes.js` | The small moving scene behind each level |
 | `vercel.json` | Security headers for the live site |
 | `tools/` | Scripts that crop the portraits and draw the icons and share picture |
 

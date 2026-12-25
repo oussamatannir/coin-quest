@@ -68,12 +68,12 @@
   if (wish === 'off' || (wish !== 'on' && matchMedia('(prefers-reduced-motion: reduce)').matches)) page.add('still');
   Object.defineProperty(CQ, 'RM', { get: () => page.contains('still') });
 
-  /* one hue, nine shades. In a puzzle a longer rod is always a darker one */
-  const RAMP = ['#D5E0F0', '#B9CBE6', '#9BB4DA', '#7E9DCD', '#6388C0', '#41679F', '#2F5186', '#213F6E', '#14294D'];
-  const color = k => RAMP[k], onDark = k => k > 4;
-  const shade = d => (d < 10 ? d - 1 : { 10: 5, 20: 6, 25: 7, 50: 8 }[d] || d % 6 + 2);
-  const SPREAD = { 1: [5], 2: [2, 6], 3: [1, 4, 7], 4: [0, 3, 5, 7], 5: [0, 2, 4, 6, 8] };
-  const tone = (L, d) => { const s = L.coins && SPREAD[L.coins.length]; return s ? s[L.coins.indexOf(d)] : shade(d); };
+  /* the colours of the pieces: sky, mint, teal, coral, violet, blue, plum, green, navy. In one puzzle a size keeps its colour everywhere */
+  const HUES = ['#9CCBEE', '#8BD0B5', '#1B7F72', '#C84E36', '#6A55B5', '#2B6CB8', '#8E3B72', '#4F7A2A', '#14294D'];
+  const color = k => HUES[k], onDark = k => k > 1;
+  const shade = d => [0, 2, 3, 4, 5, 1, 6, 7][(d - 1) % 8];
+  const SPREAD = { 1: [2], 2: [2, 4], 3: [2, 3, 4], 4: [0, 2, 3, 4], 5: [0, 2, 3, 4, 8] };
+  const tone = (L, d) => { const s = L.hues || (L.coins && SPREAD[L.coins.length]); return s ? s[L.coins.indexOf(d)] : shade(d); };
 
   /* one rod. w is the width in pixels it will have, used to decide whether a number fits */
   function rod(L, d, w, tag = 'div') {
