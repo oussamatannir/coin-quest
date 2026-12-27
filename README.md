@@ -4,6 +4,12 @@
 
 A website you play to learn the theory of partitions. The machine owes you 40 cents. Which coins do you take, how many ways are there, and why does "biggest coin first" sometimes fail?
 
+## Background
+
+Coin Quest was developed at the request of Dr. Mohamad N. Nasser, Assistant Professor of Mathematics at Beirut Arab University, as supporting material for his course MATH 456, Topics in Mathematics. Its purpose is to help explain the theory of partitions: students can try each idea on a concrete example, then read the formula and its source.
+
+## The idea
+
 Every coin is a rod as long as its value, so an amount is a length to fill exactly. The same picture then carries the mathematics, from Leibniz in 1674 to Bruinier and Ono in 2011.
 
 ![The opening screen: choose one of nine mathematicians as your guide](docs/start.jpg)
@@ -79,7 +85,7 @@ No accounts, cookies, analytics or server code. Progress stays in the visitor's 
 
 ## Credits
 
-Created by [Oussama Tannir](https://github.com/oussamatannir). It grew out of a team paper for MATH 456, Topics in Mathematics, at Beirut Arab University, taught by Dr. Mohamad N. Nasser, whose name and photograph appear with his permission.
+Created by [Oussama Tannir](https://github.com/oussamatannir). It grew out of a team paper written for the course. The name and photograph of Dr. Nasser appear with his permission.
 
 The references are listed in the last section of the site. The portraits come from Wikimedia Commons, cropped and toned: public domain, except George Pólya by Thane Plambeck, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/). The fonts are Besley and Libre Franklin, under the [SIL Open Font License](site/fonts/OFL.txt).
 
