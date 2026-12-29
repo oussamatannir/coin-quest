@@ -1,6 +1,6 @@
 # Notices
 
-Material in this repository that comes from other sources.
+The [MIT licence](LICENSE) covers the code and text of this project. The material below comes from other sources and keeps its own terms.
 
 ## Portraits
 
@@ -17,12 +17,8 @@ The portraits in `site/img/people/` come from Wikimedia Commons. They were cropp
 | [George Pólya](https://commons.wikimedia.org/wiki/File:George_P%C3%B3lya_ca_1973.jpg) | Thane Plambeck | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | [Ken Ono](https://commons.wikimedia.org/wiki/File:Ken_Ono_Washington_2009.jpg) | AllenS | Public domain |
 
-The name and photograph of Dr. Mohamad N. Nasser are used with his permission. Please do not reuse them.
+The name and photograph of Dr. Mohamad N. Nasser are used with his permission and are not part of the MIT licence.
 
 ## Fonts
 
 [Besley](https://github.com/indestructible-type/Besley) and [Libre Franklin](https://github.com/googlefonts/Libre-Franklin), under the SIL Open Font License 1.1. The full text is in [site/fonts/OFL.txt](site/fonts/OFL.txt).
-
-## Code
-
-There is no open-source licence. You are welcome to read the code, but please ask before reusing it.

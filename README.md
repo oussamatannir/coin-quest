@@ -106,4 +106,5 @@ Made by [Oussama Tannir](https://github.com/oussamatannir).
 - [Architecture](docs/ARCHITECTURE.md): the parts, the data between them, and why
 - [Notices](NOTICES.md): portrait sources and font licences
 - [Security](SECURITY.md): how to report a problem privately
+- [MIT licence](LICENSE): free to use, change and share
 - [Partitions](https://mathworld.wolfram.com/Partition.html) and the [change-making problem](https://en.wikipedia.org/wiki/Change-making_problem): background reading
